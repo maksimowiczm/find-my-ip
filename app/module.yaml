@@ -3,6 +3,7 @@ product:
   platforms: [ jvm, android, iosArm64, iosSimulatorArm64 ]
 
 dependencies:
+  - //core
   - $compose.runtime
   - $compose.foundation
   - $compose.material3
