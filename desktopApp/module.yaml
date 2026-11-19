@@ -1,0 +1,13 @@
+product: jvm/app
+
+dependencies:
+  - //app
+  - $compose.desktop.currentOs
+  - $compose.preview
+  - $libs.kotlinx.coroutines.swing
+  - $libs.logback.classic
+
+settings:
+  compose: enabled
+  jvm:
+    mainClass: com.maksimowiczm.findmyip.MainKt
