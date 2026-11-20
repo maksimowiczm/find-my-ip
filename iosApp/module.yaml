@@ -5,4 +5,7 @@ dependencies:
   - $compose.ui
 
 settings:
+  kotlin:
+    freeCompilerArgs:
+      - -Xskip-prerelease-check
   compose: enabled

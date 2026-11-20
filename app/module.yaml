@@ -17,6 +17,9 @@ dependencies@android:
   - $compose.uiTooling
 
 settings:
+  kotlin:
+    freeCompilerArgs:
+      - "-XXLanguage:+FullValueClasses"
   compose:
     enabled: true
     resources:

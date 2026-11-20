@@ -7,6 +7,9 @@ dependencies:
   - $compose.uiTooling
 
 settings:
+  kotlin:
+    freeCompilerArgs: 
+      - -Xskip-prerelease-check
   compose: enabled
   android:
     namespace: com.maksimowiczm.findmyip
