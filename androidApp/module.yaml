@@ -16,3 +16,6 @@ settings:
     applicationId: com.maksimowiczm.findmyip
     versionCode: 100
     versionName: "6.0.0-alpha.1"
+    compileSdk: 37
+    minSdk: 30
+    targetSdk: 37

@@ -13,4 +13,4 @@ settings:
       - -Xskip-prerelease-check
   compose: enabled
   jvm:
-    mainClass: com.maksimowiczm.findmyip.MainKt
+    mainClass: com.maksimowiczm.findmyip.app.MainKt

@@ -25,3 +25,6 @@ settings:
     resources:
       packageName: com.maksimowiczm.findmyip.resources
       exposedAccessors: true
+  android:
+    compileSdk: 37
+    minSdk: 30

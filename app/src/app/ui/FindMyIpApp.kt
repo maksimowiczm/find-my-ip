@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip
+package com.maksimowiczm.findmyip.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.maksimowiczm.findmyip.app.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.resources.*
 import org.jetbrains.compose.reload.DevelopmentEntryPoint
 import org.jetbrains.compose.resources.painterResource
@@ -21,8 +22,8 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 @Preview
 @DevelopmentEntryPoint
-fun App() {
-    MaterialTheme {
+fun FindMyIpApp() {
+    FindMyIpTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
             modifier =
@@ -35,7 +36,7 @@ fun App() {
                 Text("Click me!")
             }
             AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
+                val greeting = remember { "Find My IP" }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
