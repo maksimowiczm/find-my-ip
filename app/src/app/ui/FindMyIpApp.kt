@@ -23,8 +23,7 @@ import org.jetbrains.compose.reload.DevelopmentEntryPoint
 @Preview
 @DevelopmentEntryPoint
 fun FindMyIpApp() {
-    val backStack =
-        rememberNavBackStack(configuration = FindMyIpNavKey.rememberSavedStateConfig(), Home)
+    val backStack = FindMyIpNavKey.rememberNavBackStack(Home)
 
     FindMyIpTheme {
         NavDisplay(
@@ -32,7 +31,11 @@ fun FindMyIpApp() {
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
             entryProvider =
                 entryProvider {
-                    entry<Home> { HomeApp() }
+                    entry<Home> {
+                        HomeApp(
+                            onSettings = { backStack.add(Settings) },
+                        )
+                    }
                     entry<Settings> { SettingsApp() }
                 },
         )
@@ -48,12 +51,17 @@ private sealed interface FindMyIpNavKey : NavKey {
     companion object {
         @OptIn(ExperimentalSerializationApi::class)
         @Composable
-        fun rememberSavedStateConfig() = remember {
-            SavedStateConfiguration {
-                serializersModule = SerializersModule {
-                    polymorphic(NavKey::class) { subclassesOfSealed<FindMyIpNavKey>() }
-                }
-            }
-        }
+        fun rememberNavBackStack(vararg keys: FindMyIpNavKey = arrayOf(Home)) =
+            rememberNavBackStack(
+                configuration =
+                    remember {
+                        SavedStateConfiguration {
+                            serializersModule = SerializersModule {
+                                polymorphic(NavKey::class) { subclassesOfSealed<FindMyIpNavKey>() }
+                            }
+                        }
+                    },
+                *keys,
+            )
     }
 }
