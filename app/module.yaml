@@ -12,6 +12,7 @@ dependencies:
   - $compose.preview
   - $compose.hotReload.runtimeApi
   - $libs.androidx.lifecycle.runtime.compose
+  - $libs.jetbrains.navigation3.ui
 
 dependencies@android:
   - $compose.uiTooling
@@ -20,6 +21,8 @@ settings:
   kotlin:
     freeCompilerArgs:
       - "-XXLanguage:+FullValueClasses"
+    serialization:
+      enabled: true
   compose:
     enabled: true
     resources:
