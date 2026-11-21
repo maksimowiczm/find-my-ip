@@ -13,14 +13,17 @@ dependencies:
   - $compose.hotReload.runtimeApi
   - $libs.androidx.lifecycle.runtime.compose
   - $libs.jetbrains.navigation3.ui
+  - $libs.kotlinx.datetime
 
 dependencies@android:
   - $compose.uiTooling
+  - $libs.androidx.appcompat
 
 settings:
   kotlin:
     freeCompilerArgs:
-      - "-XXLanguage:+FullValueClasses"
+      - -XXLanguage:+FullValueClasses
+      - -Xexpect-actual-classes
     serialization:
       enabled: true
   compose:
