@@ -8,6 +8,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -32,6 +34,24 @@ import kotlinx.serialization.modules.polymorphic
 
 @Composable
 internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel = viewModel<HomeViewModel>()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    HomeApp(
+        uiState = uiState,
+        onSettings = onSettings,
+        onSearchFilter = viewModel::updateSearchFilter,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun HomeApp(
+    uiState: HomeUiState,
+    onSettings: () -> Unit,
+    onSearchFilter: (SearchFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val motionScheme = MaterialTheme.motionScheme
     val scope = rememberCoroutineScope()
 
@@ -41,21 +61,6 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 
     val isSearch by remember { derivedStateOf { backStack.lastOrNull() is Search } }
     val searchTransitionProgress = remember { Animatable(if (isSearch) 0f else 1f) }
-
-    var uiState by remember {
-        mutableStateOf(
-            HomeUiState(
-                current = emptyList(),
-                recent = emptyList(),
-                searchHistory = emptyList(),
-                searchFilter =
-                    SearchFilter(
-                        connectionTypes = emptySet(),
-                        dateRange = null,
-                    ),
-            ),
-        )
-    }
 
     Scaffold(
         modifier = modifier,
@@ -71,6 +76,8 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
             )
         },
     ) { contentPadding ->
+        val uiState by rememberUpdatedState(uiState)
+
         val entries =
             rememberDecoratedNavEntries(backStack) { key ->
                 when (key) {
@@ -82,9 +89,7 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
                                 contentPadding = contentPadding,
                                 onSearch = {},
                                 onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
-                                onSearchFilter = {
-                                    uiState = uiState.copy(searchFilter = it)
-                                },
+                                onSearchFilter = onSearchFilter,
                             )
                         }
                 }
@@ -129,13 +134,11 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
     HomeScreenModalWideNavigationRail(
         railState = railState,
         onConnectionTypeClick = { connectionType ->
-            uiState =
-                uiState.copy(
-                    searchFilter =
-                        uiState.searchFilter.copy(
-                            connectionTypes = setOf(connectionType),
-                        ),
-                )
+            onSearchFilter(
+                uiState.searchFilter.copy(
+                    connectionTypes = setOf(connectionType),
+                ),
+            )
             if (!isSearch) backStack.add(Search)
             scope.launch { railState.collapse() }
         },

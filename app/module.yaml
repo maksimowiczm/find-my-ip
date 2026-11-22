@@ -12,6 +12,8 @@ dependencies:
   - $compose.preview
   - $compose.hotReload.runtimeApi
   - $libs.androidx.lifecycle.runtime.compose
+  - $libs.androidx.lifecycle.viewmodel.compose
+  - $libs.androidx.lifecycle.viewmodel.navigation3
   - $libs.jetbrains.navigation3.ui
   - $libs.kotlinx.datetime
 

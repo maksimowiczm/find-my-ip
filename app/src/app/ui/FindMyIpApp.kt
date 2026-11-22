@@ -2,6 +2,7 @@ package com.maksimowiczm.findmyip.app.ui
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -24,14 +25,18 @@ import org.jetbrains.compose.reload.DevelopmentEntryPoint
 @Composable
 @Preview
 @DevelopmentEntryPoint
-fun FindMyIpApp( config: FindMyIpConfig = FindMyIpConfig() ) {
+fun FindMyIpApp(config: FindMyIpConfig = FindMyIpConfig()) {
     val backStack = FindMyIpNavKey.rememberNavBackStack(Home)
 
     CompositionLocalProvider(LocalFindMyIpConfig provides config) {
         FindMyIpTheme {
             NavDisplay(
                 backStack = backStack,
-                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
+                entryDecorators =
+                    listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
                 entryProvider =
                     entryProvider {
                         entry<Home> {
