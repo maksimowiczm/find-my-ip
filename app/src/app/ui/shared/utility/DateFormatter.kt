@@ -12,10 +12,14 @@ interface DateFormatter {
      * For example, in English (US), this could return "April 21, 2025, 2:30:45 PM".
      */
     fun formatDateTime(dateTime: LocalDateTime): String
+
+    fun formatDateRange(start: LocalDate, end: LocalDate, includeYear: Boolean): String
 }
 
 expect class DateFormatterImpl : DateFormatter {
     override fun formatDateTime(dateTime: LocalDateTime): String
+
+    override fun formatDateRange(start: LocalDate, end: LocalDate, includeYear: Boolean): String
 }
 
 /**
@@ -36,8 +40,26 @@ private val defaultDateFormatter: DateFormatter =
         fun formatTime(time: LocalTime): String =
             "${time.hour.pad2()}:${time.minute.pad2()}:${time.second.pad2()}"
 
+        fun formatDayMonth(date: LocalDate): String = "${date.day} ${monthName(date)}"
+
         override fun formatDateTime(dateTime: LocalDateTime): String =
             "${formatDateShort(dateTime.date)}, ${formatTime(dateTime.time)}"
+
+        override fun formatDateRange(
+            start: LocalDate,
+            end: LocalDate,
+            includeYear: Boolean,
+        ): String {
+            val (from, to) = if (end < start) end to start else start to end
+            val year = if (includeYear) " ${to.year}" else ""
+
+            return when {
+                from == to -> if (includeYear) formatDateShort(from) else formatDayMonth(from)
+                from.year != to.year -> "${formatDateShort(from)} – ${formatDateShort(to)}"
+                from.month != to.month -> "${formatDayMonth(from)} – ${formatDayMonth(to)}$year"
+                else -> "${from.day}–${to.day} ${monthName(to)}$year"
+            }
+        }
     }
 
 val LocalDateFormatter = staticCompositionLocalOf { defaultDateFormatter }

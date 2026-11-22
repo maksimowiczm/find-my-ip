@@ -19,6 +19,9 @@ dependencies@android:
   - $compose.uiTooling
   - $libs.androidx.appcompat
 
+dependencies@jvm:
+  - $libs.ibm.icu4j
+
 settings:
   kotlin:
     freeCompilerArgs:
