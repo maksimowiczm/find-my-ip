@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -54,12 +55,20 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
     val isSearch by remember { derivedStateOf { backStack.lastOrNull() is Search } }
     val searchTransitionProgress = remember { Animatable(if (isSearch) 0f else 1f) }
 
-    val uiState =
-        HomeUiState(
-            current = emptyList(),
-            recent = emptyList(),
-            searchHistory = emptyList(),
+    var uiState by remember {
+        mutableStateOf(
+            HomeUiState(
+                current = emptyList(),
+                recent = emptyList(),
+                searchHistory = emptyList(),
+                searchFilter =
+                    SearchFilter(
+                        connectionTypes = emptySet(),
+                        dateRange = null,
+                    ),
+            ),
         )
+    }
 
     Scaffold(
         modifier = modifier,
@@ -79,7 +88,18 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
             rememberDecoratedNavEntries(backStack) { key ->
                 when (key) {
                     Main -> NavEntry(key) { HomeMainContent(uiState, contentPadding) }
-                    Search -> NavEntry(key) { HomeSearchContent(contentPadding) }
+                    Search ->
+                        NavEntry(key) {
+                            HomeSearchContent(
+                                uiState = uiState,
+                                contentPadding = contentPadding,
+                                onSearch = {},
+                                onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                                onSearchFilter = {
+                                    uiState = uiState.copy(searchFilter = it)
+                                },
+                            )
+                        }
                 }
             }
 

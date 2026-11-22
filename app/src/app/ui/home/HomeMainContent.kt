@@ -254,6 +254,11 @@ private fun HomeMainContentPreview() {
                             ),
                         ),
                     searchHistory = listOf("192.168.1.1", "10.0.0.1", "localhost"),
+                    searchFilter =
+                        SearchFilter(
+                            connectionTypes = emptySet(),
+                            dateRange = null,
+                        ),
                 ),
             contentPadding = PaddingValues(16.dp),
         )
@@ -270,6 +275,11 @@ private fun HomeMainContentEmptyPreview() {
                     current = emptyList(),
                     recent = emptyList(),
                     searchHistory = emptyList(),
+                    searchFilter =
+                        SearchFilter(
+                            connectionTypes = emptySet(),
+                            dateRange = null,
+                        ),
                 ),
             contentPadding = PaddingValues(16.dp),
         )
