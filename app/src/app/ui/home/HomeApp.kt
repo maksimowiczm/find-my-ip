@@ -1,24 +1,13 @@
 package com.maksimowiczm.findmyip.app.ui.home
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalWideNavigationRail
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -34,8 +23,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.findmyip.app.ui.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.app.ui.home.HomeNavKey.Search
-import com.maksimowiczm.findmyip.app.ui.shared.icons.Icons
-import com.maksimowiczm.findmyip.app.ui.shared.icons.outlined.MenuOpen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -139,33 +126,20 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
             navigationEventState = navigationEventState,
         )
     }
-    ModalWideNavigationRail(
-        header = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(start = 24.dp),
-            ) {
-                IconButton(
-                    onClick = { scope.launch { railState.collapse() } },
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.MenuOpen,
-                        contentDescription = "Close",
-                    )
-                }
-            }
+    HomeScreenModalWideNavigationRail(
+        railState = railState,
+        onConnectionTypeClick = { connectionType ->
+            uiState =
+                uiState.copy(
+                    searchFilter =
+                        uiState.searchFilter.copy(
+                            connectionTypes = setOf(connectionType),
+                        ),
+                )
+            if (!isSearch) backStack.add(Search)
+            scope.launch { railState.collapse() }
         },
-        hideOnCollapse = true,
-        expandedShape =
-            MaterialTheme.shapes.large.copy(topStart = CornerSize(0), bottomStart = CornerSize(0)),
-        state = railState,
-        contentPadding =
-            PaddingValues(
-                top = 8.dp,
-                bottom = WideNavigationRailDefaults.ContentPadding.calculateBottomPadding(),
-            ),
-    ) {}
+    )
 }
 
 @Serializable
