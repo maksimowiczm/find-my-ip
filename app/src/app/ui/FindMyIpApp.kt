@@ -8,11 +8,13 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.maksimowiczm.findmyip.app.FindMyIpConfig
 import com.maksimowiczm.findmyip.app.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.app.ui.FindMyIpNavKey.Home
 import com.maksimowiczm.findmyip.app.ui.FindMyIpNavKey.Settings
 import com.maksimowiczm.findmyip.app.ui.home.HomeApp
 import com.maksimowiczm.findmyip.app.ui.settings.SettingsApp
+import com.maksimowiczm.findmyip.app.ui.shared.utility.LocalFindMyIpConfig
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -22,23 +24,32 @@ import org.jetbrains.compose.reload.DevelopmentEntryPoint
 @Composable
 @Preview
 @DevelopmentEntryPoint
-fun FindMyIpApp() {
+fun FindMyIpApp( config: FindMyIpConfig = FindMyIpConfig() ) {
     val backStack = FindMyIpNavKey.rememberNavBackStack(Home)
 
-    FindMyIpTheme {
-        NavDisplay(
-            backStack = backStack,
-            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
-            entryProvider =
-                entryProvider {
-                    entry<Home> {
-                        HomeApp(
-                            onSettings = { backStack.add(Settings) },
-                        )
-                    }
-                    entry<Settings> { SettingsApp() }
-                },
-        )
+    CompositionLocalProvider(LocalFindMyIpConfig provides config) {
+        FindMyIpTheme {
+            NavDisplay(
+                backStack = backStack,
+                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
+                entryProvider =
+                    entryProvider {
+                        entry<Home> {
+                            HomeApp(
+                                onSettings = { backStack.add(Settings) },
+                            )
+                        }
+                        entry<Settings> {
+                            SettingsApp(
+                                onBack = {
+                                    if (backStack.lastOrNull() is Settings)
+                                        backStack.removeLastOrNull()
+                                },
+                            )
+                        }
+                    },
+            )
+        }
     }
 }
 
