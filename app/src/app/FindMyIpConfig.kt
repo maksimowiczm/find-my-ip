@@ -1,0 +1,6 @@
+package com.maksimowiczm.findmyip.app
+
+class FindMyIpConfig(
+    val privacyPolicyUri: String = "https://maksimowiczm.github.io/find-my-ip/privacy-policy.html",
+    val sourceCodeUri: String = "https://github.com/maksimowiczm/find-my-ip",
+)
