@@ -29,6 +29,7 @@ settings:
     freeCompilerArgs:
       - -XXLanguage:+FullValueClasses
       - -Xexpect-actual-classes
+      - -Xreturn-value-checker=check
     serialization:
       enabled: true
   compose:
