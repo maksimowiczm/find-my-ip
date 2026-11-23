@@ -77,10 +77,10 @@ internal fun HomeMainContent(
                 item {
                     Text(
                         text = "Current",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                 }
                 itemsIndexed(
                     items = uiState.current,
@@ -107,10 +107,10 @@ internal fun HomeMainContent(
                 item {
                     Text(
                         text = "Recent",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                 }
                 itemsIndexed(
                     items = uiState.recent,
