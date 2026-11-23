@@ -9,9 +9,13 @@ dependencies:
   - $compose.preview
   - $libs.kotlinx.coroutines.swing
   - $libs.logback.classic
+  - $libs.insert.koin.core
 
 settings:
   kotlin:
+    compilerPlugins:
+      - id: io.insert-koin.compiler.plugin
+        dependency: $libs.insert.koin.compiler
     freeCompilerArgs:
       - -Xskip-prerelease-check
   compose: enabled

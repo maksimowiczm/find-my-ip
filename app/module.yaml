@@ -19,6 +19,13 @@ dependencies:
   - $libs.androidx.lifecycle.viewmodel.navigation3
   - $libs.jetbrains.navigation3.ui
   - $libs.kotlinx.datetime
+  - $libs.insert.koin.core
+  - $libs.insert.koin.compose
+  - $libs.insert.koin.composeViewmodel
+  - $ktor.client.core
+  - $ktor.client.cio
+  - $ktor.client.contentNegotiation
+  - $ktor.serialization.kotlinx.json
 
 dependencies@android:
   - $compose.uiTooling
@@ -29,12 +36,16 @@ dependencies@jvm:
 
 settings:
   kotlin:
+    compilerPlugins:
+      - id: io.insert-koin.compiler.plugin
+        dependency: $libs.insert.koin.compiler
     freeCompilerArgs:
       - -XXLanguage:+FullValueClasses
       - -Xexpect-actual-classes
       - -Xreturn-value-checker=check
     serialization:
       enabled: true
+  ktor: enabled
   compose:
     enabled: true
     resources:

@@ -4,6 +4,8 @@ androidx-activity-compose = "1.13.0"
 androidx-lifecycle = "2.11.0"
 ibm-icu4j = "79.1"
 jetbrains-navigation3 = "1.2.0"
+koin = "4.2.2"
+koin-plugin = "1.2.3"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 logback = "1.6.2"
@@ -15,6 +17,11 @@ androidx-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycl
 androidx-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle" }
 ibm-icu4j = { module = "com.ibm.icu:icu4j", version.ref = "ibm-icu4j" }
+insert-koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+insert-koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+insert-koin-composeViewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
+insert-koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+insert-koin-compiler = { module = "io.insert-koin:koin-compiler-plugin", version.ref = "koin-plugin" }
 jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "jetbrains-navigation3" }
 kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }

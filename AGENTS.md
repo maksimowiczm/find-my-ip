@@ -1,5 +1,10 @@
 # Find My IP AGENTS.md
 
+## Working style
+- Assume the project setup and toolchain work. Do not verify them.
+- Do the requested work first. Don't build, compile, or run commands to "check the environment".
+- Keep exploration minimal. Read only the files you need for the task.
+
 ## Toolchain
 - Use the `kotlin` toolchain instead of Gradle. Do not run `gradle` or `./gradlew` commands.
 

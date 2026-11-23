@@ -8,8 +8,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -25,16 +25,18 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.findmyip.app.ui.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.app.ui.home.HomeNavKey.Search
+import com.maksimowiczm.findmyip.app.ui.shared.extensions.add
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel = remember { HomeViewModel() }
+    val viewModel: HomeViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     HomeApp(
@@ -81,7 +83,15 @@ private fun HomeApp(
         val entries =
             rememberDecoratedNavEntries(backStack) { key ->
                 when (key) {
-                    Main -> NavEntry(key) { HomeMainContent(uiState, contentPadding) }
+                    Main ->
+                        NavEntry(key) {
+                            HomeMainContent(
+                                uiState = uiState,
+                                contentPadding =
+                                    contentPadding.add(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+
                     Search ->
                         NavEntry(key) {
                             HomeSearchContent(
