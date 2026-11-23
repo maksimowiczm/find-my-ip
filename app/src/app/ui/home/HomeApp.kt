@@ -34,7 +34,7 @@ import kotlinx.serialization.modules.polymorphic
 
 @Composable
 internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel = viewModel<HomeViewModel>()
+    val viewModel = remember { HomeViewModel() }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     HomeApp(

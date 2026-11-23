@@ -1,5 +1,8 @@
 product: android/app
 
+apply:
+  - //kotlin.module-template.yaml
+
 dependencies:
   - //app
   - $libs.androidx.activity.compose
@@ -9,7 +12,7 @@ dependencies:
 
 settings:
   kotlin:
-    freeCompilerArgs: 
+    freeCompilerArgs:
       - -Xskip-prerelease-check
   compose: enabled
   android:

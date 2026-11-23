@@ -2,5 +2,8 @@ product:
   type: kmp/lib
   platforms: [ jvm, android, iosArm64, iosSimulatorArm64 ]
 
+apply:
+  - //kotlin.module-template.yaml
+
 dependencies:
   - $libs.kotlinx.coroutines
