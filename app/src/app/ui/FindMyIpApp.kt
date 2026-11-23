@@ -1,7 +1,6 @@
 package com.maksimowiczm.findmyip.app.ui
 
 import androidx.compose.runtime.*
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -15,6 +14,8 @@ import com.maksimowiczm.findmyip.app.ui.FindMyIpNavKey.Home
 import com.maksimowiczm.findmyip.app.ui.FindMyIpNavKey.Settings
 import com.maksimowiczm.findmyip.app.ui.home.HomeApp
 import com.maksimowiczm.findmyip.app.ui.settings.SettingsApp
+import com.maksimowiczm.findmyip.app.ui.shared.utility.DateFormatter
+import com.maksimowiczm.findmyip.app.ui.shared.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.app.ui.shared.utility.LocalFindMyIpConfig
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -23,12 +24,17 @@ import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.reload.DevelopmentEntryPoint
 
 @Composable
-@Preview
 @DevelopmentEntryPoint
-fun FindMyIpApp(config: FindMyIpConfig = FindMyIpConfig()) {
+fun FindMyIpApp(
+    config: FindMyIpConfig,
+    dateFormatter: DateFormatter,
+) {
     val backStack = FindMyIpNavKey.rememberNavBackStack(Home)
 
-    CompositionLocalProvider(LocalFindMyIpConfig provides config) {
+    CompositionLocalProvider(
+        LocalFindMyIpConfig provides config,
+        LocalDateFormatter provides dateFormatter,
+    ) {
         FindMyIpTheme {
             NavDisplay(
                 backStack = backStack,
