@@ -26,6 +26,9 @@ dependencies:
   - $ktor.client.cio
   - $ktor.client.contentNegotiation
   - $ktor.serialization.kotlinx.json
+  - $libs.androidx.room.runtime
+  - $libs.vinceglb.filekitCore
+  - $libs.androidx.sqlite.bundled
 
 dependencies@android:
   - $compose.uiTooling
@@ -36,6 +39,11 @@ dependencies@jvm:
 
 settings:
   kotlin:
+    ksp:
+      processors:
+        - $libs.androidx.room.compiler
+      processorOptions:
+          room.schemaLocation: ./schemas
     compilerPlugins:
       - id: io.insert-koin.compiler.plugin
         dependency: $libs.insert.koin.compiler
