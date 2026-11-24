@@ -7,3 +7,4 @@ apply:
 
 dependencies:
   - $libs.kotlinx.coroutines
+  - $libs.insert.koin.core

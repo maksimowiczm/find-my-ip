@@ -1,7 +1,7 @@
 package com.maksimowiczm.findmyip.app.di
 
 import com.maksimowiczm.core.event.EventNotifier
-import com.maksimowiczm.core.event.functional.NoopEventNotifier
+import com.maksimowiczm.core.event.InMemoryEventNotifier
 import com.maksimowiczm.findmyip.app.ui.home.HomeViewModel
 import kotlin.time.Clock
 import org.koin.core.module.Module
@@ -14,7 +14,7 @@ val appModule = module {
     uiModule()
 
     single<Clock> { Clock.System }
-    single<NoopEventNotifier>().bind<EventNotifier>()
+    single<InMemoryEventNotifier>().bind<EventNotifier>()
 }
 
 private fun Module.uiModule() {

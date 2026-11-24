@@ -5,6 +5,7 @@ apply:
 
 dependencies:
   - //app
+  - //core
   - $libs.androidx.activity.compose
   - $compose.preview
   - $compose.uiTooling

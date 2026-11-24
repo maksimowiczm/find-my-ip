@@ -1,5 +1,5 @@
 package com.maksimowiczm.core.event
 
-interface EventHandler<E> {
-    suspend fun handle(event: E)
+interface EventHandler {
+    suspend fun handle(event: DomainEvent)
 }

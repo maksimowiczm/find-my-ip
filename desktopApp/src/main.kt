@@ -2,14 +2,26 @@ package com.maksimowiczm.findmyip.app
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.maksimowiczm.core.event.di.startEventHandlers
 import com.maksimowiczm.findmyip.app.di.initKoinApplication
 import com.maksimowiczm.findmyip.app.ui.FindMyIpApp
 import com.maksimowiczm.findmyip.app.ui.shared.utility.DateFormatterImpl
+import io.github.vinceglb.filekit.FileKit
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.context.startKoin
 
 fun main() {
+    FileKit.init("Find my IP")
+
+    val coroutineScope =
+        CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineName("DesktopApp"))
+
     val koin = initKoinApplication()
     startKoin(koin)
+    context(coroutineScope) { koin.startEventHandlers() }
 
     val config = FindMyIpConfig()
 

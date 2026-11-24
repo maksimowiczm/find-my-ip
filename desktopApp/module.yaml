@@ -5,11 +5,13 @@ apply:
 
 dependencies:
   - //app
+  - //core
   - $compose.desktop.currentOs
   - $compose.preview
   - $libs.kotlinx.coroutines.swing
   - $libs.logback.classic
   - $libs.insert.koin.core
+  - $libs.vinceglb.filekitCore
 
 settings:
   kotlin:

@@ -5,6 +5,7 @@ apply:
 
 dependencies:
   - //app
+  - //core
   - $compose.ui
   - $libs.insert.koin.core
 
