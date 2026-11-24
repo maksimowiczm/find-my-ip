@@ -2,7 +2,7 @@ package com.maksimowiczm.findmyip.app
 
 import android.app.Application
 import com.maksimowiczm.core.event.di.startEventHandlers
-import com.maksimowiczm.findmyip.app.di.initKoinApplication
+import com.maksimowiczm.findmyip.app.koin.initKoinApplication
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

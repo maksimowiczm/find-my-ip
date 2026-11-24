@@ -7,35 +7,33 @@ apply:
 
 dependencies:
   - //core
-  - $compose.runtime
-  - $compose.foundation
-  - $compose.material3
-  - $compose.ui
   - $compose.components.resources
-  - $compose.preview
+  - $compose.foundation
   - $compose.hotReload.runtimeApi
+  - $compose.material3
+  - $compose.preview
+  - $compose.runtime
+  - $compose.ui
+  - $ktor.client.contentNegotiation
+  - $ktor.client.core
+  - $ktor.serialization.kotlinx.json
   - $libs.androidx.lifecycle.runtime.compose
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.viewmodel.navigation3
-  - $libs.jetbrains.navigation3.ui
-  - $libs.kotlinx.datetime
-  - $libs.insert.koin.core
+  - $libs.androidx.room.runtime
+  - $libs.androidx.sqlite.bundled
   - $libs.insert.koin.compose
   - $libs.insert.koin.composeViewmodel
-  - $ktor.client.core
-  - $ktor.client.contentNegotiation
-  - $ktor.serialization.kotlinx.json
-  - $libs.androidx.room.runtime
+  - $libs.insert.koin.core
+  - $libs.jetbrains.navigation3.ui
+  - $libs.kotlinx.datetime
   - $libs.vinceglb.filekitCore
-  - $libs.androidx.sqlite.bundled
 
 dependencies@android:
   - $compose.uiTooling
-  - $libs.androidx.appcompat
   - $ktor.client.okhttp
 
 dependencies@jvm:
-  - $libs.ibm.icu4j
   - $ktor.client.cio
 
 dependencies@ios:

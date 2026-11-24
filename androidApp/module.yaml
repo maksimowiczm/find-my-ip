@@ -6,9 +6,9 @@ apply:
 dependencies:
   - //app
   - //core
-  - $libs.androidx.activity.compose
   - $compose.preview
   - $compose.uiTooling
+  - $libs.androidx.activity.compose
   - $libs.androidx.appcompat
   - $libs.insert.koin.android
 

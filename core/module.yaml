@@ -6,5 +6,24 @@ apply:
   - //kotlin.module-template.yaml
 
 dependencies:
-  - $libs.kotlinx.coroutines
+  - $compose.foundation
+  - $kotlin.serialization.json
+  - $libs.androidx.room.runtime
   - $libs.insert.koin.core
+  - $libs.kotlinx.coroutines
+  - $libs.kotlinx.datetime
+
+dependencies@jvm:
+  - $libs.ibm.icu4j
+
+dependencies@android:
+  - $libs.androidx.appcompat
+
+settings:
+  compose:
+    enabled: true
+  kotlin:
+    serialization:
+      enabled: true
+    freeCompilerArgs:
+      - -Xexpect-actual-classes

@@ -11,9 +11,11 @@
 ## Modules
 - `core`: Generic, app-agnostic utilities. Code here must be shareable across different applications
   and must not depend on Find My IP specifics.
-- `app`: Find My IP business logic and UI, split internally into:
-    - `src/core`: Domain models, use cases, and infrastructure specific to Find My IP.
-    - `src/app`: Find My IP code that doesn't belong in `src/core`, such as UI and navigation.
+- `app`: Find My IP app, split internally into:
+    - `src/core`: Core business logic of the app.
+    - `src/capabilities`: Code shared between features (e.g. common UI components, shared helpers). Put code here when two or more features need it.
+    - `src/features`: Separate features of the app. Each feature orchestrates the core business logic for one area. Features MUST NOT depend on each other. If a feature needs something from another feature, move it to `src/capabilities` or `src/core`.
+    - `src/app`: Entry point for the multiplatform app: wiring of features, navigation, and app-level setup.
 - Entry points: platform-specific modules named `*App`
 
 ## Testing

@@ -2,10 +2,10 @@ package com.maksimowiczm.findmyip.app
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.maksimowiczm.core.compose.utility.DateFormatterImpl
 import com.maksimowiczm.core.event.di.startEventHandlers
-import com.maksimowiczm.findmyip.app.di.initKoinApplication
-import com.maksimowiczm.findmyip.app.ui.FindMyIpApp
-import com.maksimowiczm.findmyip.app.ui.shared.utility.DateFormatterImpl
+import com.maksimowiczm.findmyip.app.koin.initKoinApplication
+import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope

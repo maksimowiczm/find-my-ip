@@ -1,0 +1,423 @@
+package com.maksimowiczm.findmyip.features.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.maksimowiczm.core.compose.extensions.bottom
+import com.maksimowiczm.core.compose.extensions.horizontal
+import com.maksimowiczm.core.compose.extensions.plus
+import com.maksimowiczm.core.compose.extensions.top
+import com.maksimowiczm.core.compose.icons.Icons
+import com.maksimowiczm.core.compose.icons.outlined.ArrowDropDown
+import com.maksimowiczm.core.compose.icons.outlined.Check
+import com.maksimowiczm.core.compose.icons.outlined.History
+import com.maksimowiczm.core.compose.icons.outlined.NorthWest
+import com.maksimowiczm.core.compose.icons.outlined.WavingHand
+import com.maksimowiczm.core.compose.utility.LocalDateFormatter
+import com.maksimowiczm.findmyip.capabilities.resources.stringResource
+import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
+import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+internal fun HomeSearchContent(
+    uiState: HomeUiState,
+    contentPadding: PaddingValues,
+    onSearchFilter: (SearchFilter) -> Unit,
+    onSearch: (String) -> Unit,
+    onFill: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filterHeight = remember { mutableIntStateOf(0) }
+    var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
+
+    if (showDateRangePicker) {
+        val pickerState = rememberDateRangePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showDateRangePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val start =
+                            pickerState.selectedStartDateMillis?.let {
+                                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date
+                            }
+                        val end =
+                            pickerState.selectedEndDateMillis?.let {
+                                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date
+                            }
+
+                        if (start == null || end == null) return@TextButton
+
+                        onSearchFilter(
+                            uiState.searchFilter.copy(
+                                dateRange = DateRange(start, end),
+                            ),
+                        )
+                        showDateRangePicker = false
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    enabled =
+                        pickerState.selectedStartDateMillis != null &&
+                            pickerState.selectedEndDateMillis != null,
+                ) {
+                    Text("Confirm")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDateRangePicker = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text("Cancel")
+                }
+            },
+        ) {
+            Box(Modifier.padding(top = 16.dp)) {
+                DateRangePicker(
+                    state = pickerState,
+                    modifier = Modifier,
+                )
+            }
+        }
+    }
+
+    Box(modifier) {
+        LazyRow(
+            modifier = Modifier.zIndex(1000f).onSizeChanged { filterHeight.value = it.height },
+            contentPadding =
+                contentPadding.horizontal() +
+                    contentPadding.top() +
+                    PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                FilterChip(
+                    selected = uiState.searchFilter.connectionTypes.isNotEmpty(),
+                    onClick = { expanded = !expanded },
+                    label = {
+                        val text =
+                            if (uiState.searchFilter.connectionTypes.isEmpty()) "Connection type"
+                            else
+                                buildString {
+                                    append(
+                                        uiState.searchFilter.connectionTypes
+                                            .first()
+                                            .stringResource(),
+                                    )
+                                    if (uiState.searchFilter.connectionTypes.size > 1)
+                                        append("+${uiState.searchFilter.connectionTypes.size - 1}")
+                                }
+                        Text(text)
+                        DropdownMenuPopup(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                        ) {
+                            DropdownMenuGroup(
+                                shapes = MenuDefaults.groupShape(0, ConnectionType.entries.size),
+                            ) {
+                                ConnectionType.entries.forEachIndexed { i, entry ->
+                                    val checked =
+                                        uiState.searchFilter.connectionTypes.contains(entry)
+
+                                    DropdownMenuItem(
+                                        checked = checked,
+                                        onCheckedChange = {
+                                            onSearchFilter(
+                                                uiState.searchFilter.copy(
+                                                    connectionTypes =
+                                                        if (checked)
+                                                            uiState.searchFilter.connectionTypes -
+                                                                entry
+                                                        else
+                                                            uiState.searchFilter.connectionTypes +
+                                                                entry,
+                                                ),
+                                            )
+                                        },
+                                        text = { Text(entry.stringResource()) },
+                                        shapes =
+                                            MenuDefaults.itemShape(i, ConnectionType.entries.size),
+                                        checkedLeadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Check,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                    )
+                                    if (i != ConnectionType.entries.lastIndex)
+                                        Spacer(Modifier.height(2.dp))
+                                }
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Outlined.ArrowDropDown,
+                            contentDescription = "Choose connection type",
+                        )
+                    },
+                )
+            }
+            item {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                val dateFormatter = LocalDateFormatter.current
+                val dateRange = uiState.searchFilter.dateRange
+                val now = remember {
+                    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+                }
+
+                FilterChip(
+                    selected = dateRange != null,
+                    onClick = { expanded = !expanded },
+                    label = {
+                        if (dateRange == null) {
+                            Text("Date")
+                        } else {
+                            Text(
+                                dateFormatter.formatDateRange(
+                                    start = dateRange.start,
+                                    end = dateRange.end,
+                                    includeYear =
+                                        dateRange.start.year != dateRange.end.year ||
+                                            dateRange.start.year != now.year,
+                                ),
+                            )
+                        }
+                        DropdownMenuPopup(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                        ) {
+                            val today =
+                                Clock.System.now()
+                                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                                    .date
+                            val presets =
+                                listOf(
+                                    "All time" to null,
+                                    "Today" to DateRange(today, today),
+                                    "Yesterday" to
+                                        DateRange(
+                                            today - DatePeriod(days = 1),
+                                            today - DatePeriod(days = 1),
+                                        ),
+                                )
+                            val count = presets.size + 1
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, count)) {
+                                presets.forEachIndexed { index, [label, range] ->
+                                    DropdownMenuItem(
+                                        checked = dateRange == range,
+                                        onCheckedChange = {
+                                            onSearchFilter(
+                                                uiState.searchFilter.copy(dateRange = range),
+                                            )
+                                            expanded = false
+                                        },
+                                        text = { Text(label) },
+                                        shapes = MenuDefaults.itemShape(index, count),
+                                        checkedLeadingIcon = {
+                                            Icon(Icons.Outlined.Check, contentDescription = null)
+                                        },
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                }
+                                DropdownMenuItem(
+                                    checked = presets.none { it.second == dateRange },
+                                    onCheckedChange = {
+                                        expanded = false
+                                        showDateRangePicker = true
+                                    },
+                                    text = { Text("Custom range") },
+                                    shapes = MenuDefaults.itemShape(presets.size, count),
+                                    checkedLeadingIcon = {
+                                        Icon(Icons.Outlined.Check, contentDescription = null)
+                                    },
+                                )
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Outlined.ArrowDropDown,
+                            contentDescription = "Choose date range",
+                        )
+                    },
+                )
+            }
+        }
+        LazyColumn(
+            contentPadding =
+                contentPadding.horizontal() +
+                    contentPadding.bottom() +
+                    PaddingValues(
+                        top = LocalDensity.current.run { filterHeight.value.toDp() },
+                    ),
+        ) {
+            item {
+                SupportedQueriesCard(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            items(uiState.searchHistory) { item ->
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            text = item,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            Icons.Outlined.History,
+                            contentDescription = null,
+                        )
+                    },
+                    trailingContent = {
+                        IconButton(onClick = { onFill(item) }) {
+                            Icon(
+                                Icons.Outlined.NorthWest,
+                                contentDescription = "Fill search query",
+                            )
+                        }
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { onSearch(item) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SupportedQueriesCard(
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.WavingHand,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = "Supported queries",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Text(
+                text =
+                    "You can search using an exact address, prefix, wildcard, CIDR subnet, or range.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                val examples =
+                    listOf(
+                        "192.168.1.1",
+                        "192.168.1",
+                        "192.168.*.*",
+                        "10.0.0.0/8",
+                        "192.168.1.10-192.168.1.50",
+                    )
+                examples.forEach { example ->
+                    Text(
+                        text = example,
+                        style =
+                            MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun HomeSearchContentPreview() {
+    var searchFilter by remember {
+        mutableStateOf(
+            SearchFilter(
+                connectionTypes = emptySet(),
+                dateRange = null,
+            ),
+        )
+    }
+
+    FindMyIpTheme {
+        HomeSearchContent(
+            uiState =
+                HomeUiState(
+                    current = emptyList(),
+                    recent = emptyList(),
+                    searchHistory = listOf("192.168.1.*", "192.168.1.0/24"),
+                    searchFilter = searchFilter,
+                    isRefreshing = false,
+                ),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            onSearchFilter = { searchFilter = it },
+            onSearch = {},
+            onFill = {},
+        )
+    }
+}

@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import com.maksimowiczm.findmyip.app.ui.FindMyIpApp
-import com.maksimowiczm.findmyip.app.ui.shared.utility.DateFormatterImpl
+import com.maksimowiczm.core.compose.utility.DateFormatterImpl
+import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
