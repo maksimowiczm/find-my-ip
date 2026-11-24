@@ -1,7 +1,6 @@
 package com.maksimowiczm.findmyip.app.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,12 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,20 +43,36 @@ import kotlinx.datetime.toLocalDateTime
 @Composable
 internal fun HomeMainContent(
     uiState: HomeUiState,
+    onRefresh: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     val hasCurrent = uiState.current.isNotEmpty()
     val hasRecent = uiState.recent.isNotEmpty()
+    val pullState = rememberPullToRefreshState()
 
-    if (!hasCurrent && !hasRecent) {
-        Box(
-            modifier = modifier.fillMaxSize().padding(contentPadding),
-            contentAlignment = Alignment.Center,
-        ) {
+    PullToRefreshBox(
+        isRefreshing = uiState.isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        state = pullState,
+        indicator = {
+            HomeLoadingIndicator(
+                state = pullState,
+                isRefreshing = uiState.isRefreshing,
+                contentPadding = PaddingValues(top = contentPadding.calculateTopPadding()),
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
+    ) {
+        if (!hasCurrent && !hasRecent)
             Column(
+                modifier =
+                    Modifier.matchParentSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Search,
@@ -67,68 +86,67 @@ internal fun HomeMainContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-    } else {
-        LazyColumn(
-            modifier = modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-        ) {
-            if (hasCurrent) {
-                item {
-                    Text(
-                        text = "Current",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
-                itemsIndexed(
-                    items = uiState.current,
-                ) { index, entry ->
-                    IpAddressCard(
-                        entry = entry,
-                        colors = IpAddressCardDefaults.currentCardColors(),
-                        shape =
-                            IpAddressCardDefaults.itemShape(
-                                index = index,
-                                total = uiState.current.size,
-                            ),
-                    )
+        else
+            LazyColumn(
+                modifier = Modifier.matchParentSize(),
+                contentPadding = contentPadding,
+            ) {
+                if (hasCurrent) {
+                    item {
+                        Text(
+                            text = "Current",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                    itemsIndexed(
+                        items = uiState.current,
+                    ) { index, entry ->
+                        IpAddressCard(
+                            entry = entry,
+                            colors = IpAddressCardDefaults.currentCardColors(),
+                            shape =
+                                IpAddressCardDefaults.itemShape(
+                                    index = index,
+                                    total = uiState.current.size,
+                                ),
+                        )
 
-                    if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
+                        if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
+                    }
                 }
-            }
-            if (hasCurrent && hasRecent) {
-                item {
-                    Spacer(Modifier.height(16.dp))
+                if (hasCurrent && hasRecent) {
+                    item {
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
-            }
-            if (hasRecent) {
-                item {
-                    Text(
-                        text = "Recent",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
-                itemsIndexed(
-                    items = uiState.recent,
-                ) { index, entry ->
-                    IpAddressCard(
-                        entry = entry,
-                        colors = IpAddressCardDefaults.colors(),
-                        shape =
-                            IpAddressCardDefaults.itemShape(
-                                index = index,
-                                total = uiState.recent.size,
-                            ),
-                    )
+                if (hasRecent) {
+                    item {
+                        Text(
+                            text = "Recent",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                    itemsIndexed(
+                        items = uiState.recent,
+                    ) { index, entry ->
+                        IpAddressCard(
+                            entry = entry,
+                            colors = IpAddressCardDefaults.colors(),
+                            shape =
+                                IpAddressCardDefaults.itemShape(
+                                    index = index,
+                                    total = uiState.recent.size,
+                                ),
+                        )
 
-                    if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
+                        if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
+                    }
                 }
             }
-        }
     }
 }
 
@@ -259,8 +277,11 @@ private fun HomeMainContentPreview() {
                             connectionTypes = emptySet(),
                             dateRange = null,
                         ),
+                    isRefreshing = true,
                 ),
+            onRefresh = {},
             contentPadding = PaddingValues(16.dp),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -280,8 +301,11 @@ private fun HomeMainContentEmptyPreview() {
                             connectionTypes = emptySet(),
                             dateRange = null,
                         ),
+                    isRefreshing = false,
                 ),
+            onRefresh = {},
             contentPadding = PaddingValues(16.dp),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

@@ -12,6 +12,7 @@ internal data class HomeUiState(
     val recent: List<IpAddressEntry>,
     val searchHistory: List<String>,
     val searchFilter: SearchFilter,
+    val isRefreshing: Boolean,
 )
 
 @Immutable

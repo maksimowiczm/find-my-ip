@@ -1,6 +1,7 @@
 package com.maksimowiczm.findmyip.app.ui.home
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
         uiState = uiState,
         onSettings = onSettings,
         onSearchFilter = viewModel::updateSearchFilter,
+        onRefresh = viewModel::refresh,
         modifier = modifier,
     )
 }
@@ -52,6 +54,7 @@ private fun HomeApp(
     uiState: HomeUiState,
     onSettings: () -> Unit,
     onSearchFilter: (SearchFilter) -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val motionScheme = MaterialTheme.motionScheme
@@ -87,8 +90,10 @@ private fun HomeApp(
                         NavEntry(key) {
                             HomeMainContent(
                                 uiState = uiState,
+                                onRefresh = onRefresh,
                                 contentPadding =
                                     contentPadding.add(horizontal = 16.dp, vertical = 8.dp),
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
 
@@ -100,6 +105,7 @@ private fun HomeApp(
                                 onSearch = {},
                                 onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
                                 onSearchFilter = onSearchFilter,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                 }

@@ -252,7 +252,7 @@ internal fun HomeSearchContent(
                                 )
                             val count = presets.size + 1
                             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, count)) {
-                                presets.forEachIndexed { index, (label, range) ->
+                                presets.forEachIndexed { index, [label, range] ->
                                     DropdownMenuItem(
                                         checked = dateRange == range,
                                         onCheckedChange = {
@@ -412,6 +412,7 @@ private fun HomeSearchContentPreview() {
                     recent = emptyList(),
                     searchHistory = listOf("192.168.1.*", "192.168.1.0/24"),
                     searchFilter = searchFilter,
+                    isRefreshing = false
                 ),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             onSearchFilter = { searchFilter = it },
