@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
+import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryEntity
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +22,7 @@ import kotlinx.datetime.toLocalDateTime
 
 internal class HomeViewModel(
     private val getProviderIpAddressUseCase: GetProviderIpAddressUseCase,
+    addressHistoryDao: AddressHistoryDao,
     connectionTypeObserver: ConnectionTypeObserver,
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState>
@@ -38,6 +42,22 @@ internal class HomeViewModel(
             )
 
     init {
+        addressHistoryDao
+            .observeAll()
+            .onEach { history ->
+                val historyEntries = history.map { it.toIpAddressEntry() }
+
+                uiState.update {
+                    it.copy(
+                        current = historyEntries.firstOrNull()?.let(::listOf).orEmpty(),
+                        recent = historyEntries.drop(1),
+                        searchHistory =
+                            historyEntries.map { item -> item.address.toString() }.distinct(),
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+
         connectionTypeObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
     }
 
@@ -47,32 +67,28 @@ internal class HomeViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            withTimeout(5.seconds) {
-                uiState.update { it.copy(isRefreshing = true) }
+            uiState.update { it.copy(isRefreshing = true) }
 
-                delay(200.milliseconds)
-
-                val ipAddress =
-                    (getProviderIpAddressUseCase.get(ProviderId())
-                            as GetProviderIpAddressUseCase.Result.Success)
-                        .let {
-                            IpAddressEntry(
-                                timestamp =
-                                    it.record.timestamp.toLocalDateTime(
-                                        TimeZone.currentSystemDefault(),
-                                    ),
-                                address = it.record.ipAddress,
-                                connectionType = it.record.connectionType,
-                            )
-                        }
-
-                uiState.update {
-                    it.copy(
-                        current = listOf(ipAddress),
-                        isRefreshing = false,
-                    )
+            val _ = runCatching {
+                withTimeout(5.seconds) {
+                    delay(200.milliseconds)
+                    getProviderIpAddressUseCase.get(ProviderId())
                 }
             }
+
+            uiState.update { it.copy(isRefreshing = false) }
         }
     }
+
+    private fun AddressHistoryEntity.toIpAddressEntry(): IpAddressEntry =
+        IpAddressEntry(
+            timestamp =
+                Instant.fromEpochMilliseconds(timestampEpochMs)
+                    .toLocalDateTime(
+                        TimeZone.currentSystemDefault(),
+                    ),
+            address = ipAddress.value,
+            connectionType = connectionType,
+            provider = providerName
+        )
 }

@@ -1,6 +1,7 @@
 package com.maksimowiczm.findmyip.features.home
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -9,6 +10,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
@@ -70,15 +75,32 @@ private fun HomeApp(
     Scaffold(
         modifier = modifier,
         topBar = {
-            HomeTopBar(
-                textFieldState = textFieldState,
-                progress = { searchTransitionProgress.value },
-                onSettings = onSettings,
-                onMenu = { scope.launch { railState.expand() } },
-                onSearchBar = { backStack.add(Search) },
-                onBack = { backStack.removeLastOrNull() },
-                onSearch = {},
-            )
+            val color = MaterialTheme.colorScheme.surface
+            val brush =
+                remember(color) {
+                    Brush.verticalGradient(
+                        0f to color.copy(alpha = .9f),
+                        0.6f to color.copy(alpha = .8f),
+                        0.7f to color.copy(alpha = .5f),
+                        0.9f to color.copy(alpha = .2f),
+                        1f to Color.Transparent,
+                    )
+                }
+            Box(
+                Modifier.drawBehind {
+                    drawRect(brush = brush, size = Size(size.width, size.height))
+                },
+            ) {
+                HomeTopBar(
+                    textFieldState = textFieldState,
+                    progress = { searchTransitionProgress.value },
+                    onSettings = onSettings,
+                    onMenu = { scope.launch { railState.expand() } },
+                    onSearchBar = { backStack.add(Search) },
+                    onBack = { backStack.removeLastOrNull() },
+                    onSearch = {},
+                )
+            }
         },
     ) { contentPadding ->
         val uiState by rememberUpdatedState(uiState)

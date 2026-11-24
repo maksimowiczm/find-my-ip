@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -68,7 +69,8 @@ internal fun HomeMainContent(
         if (!hasCurrent && !hasRecent)
             Column(
                 modifier =
-                    Modifier.matchParentSize()
+                    Modifier
+                        .matchParentSize()
                         .verticalScroll(rememberScrollState())
                         .padding(contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -167,11 +169,25 @@ private fun IpAddressCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = LocalDateFormatter.current.formatDateTime(entry.timestamp),
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = LocalDateFormatter.current.formatDateTime(entry.timestamp),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                )
+                Spacer(
+                    Modifier
+                        .widthIn(min = 8.dp)
+                        .weight(1f)
+                )
+                Text(
+                    text = entry.provider,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -255,6 +271,7 @@ private fun HomeMainContentPreview() {
                                         0x7F000001u,
                                     ),
                                 connectionType = ConnectionType.Wifi,
+                                provider = "ipify IPv4"
                             ),
                             IpAddressEntry(
                                 timestamp =
@@ -265,6 +282,7 @@ private fun HomeMainContentPreview() {
                                         0xC0A80164u,
                                     ),
                                 connectionType = ConnectionType.Ethernet,
+                                provider = "ipify IPv4"
                             ),
                         ),
                     recent =
@@ -279,6 +297,7 @@ private fun HomeMainContentPreview() {
                                         0x0000000000000001uL,
                                     ),
                                 connectionType = ConnectionType.Cellular,
+                                provider = "ipify IPv6"
                             ),
                         ),
                     searchHistory = listOf("192.168.1.1", "10.0.0.1", "localhost"),

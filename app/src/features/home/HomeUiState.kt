@@ -17,6 +17,7 @@ internal data class HomeUiState(
 
 @Immutable
 internal data class IpAddressEntry(
+    val provider: String,
     val timestamp: LocalDateTime,
     val address: IpAddress,
     val connectionType: ConnectionType,

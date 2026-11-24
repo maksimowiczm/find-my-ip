@@ -9,9 +9,12 @@ import com.maksimowiczm.core.event.room.EventStoreDao
 import com.maksimowiczm.core.event.room.RoomEventStore
 import com.maksimowiczm.findmyip.app.room.EventStoreDatabase
 import com.maksimowiczm.findmyip.app.room.EventStoreDatabase.Companion.buildDatabase
+import com.maksimowiczm.findmyip.app.room.ReadModelDatabase
+import com.maksimowiczm.findmyip.app.room.ReadModelDatabase.Companion.buildDatabase
 import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
 import com.maksimowiczm.findmyip.core.coreModule
 import com.maksimowiczm.findmyip.features.featuresModule
+import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.databasesDir
 import io.github.vinceglb.filekit.div
@@ -30,6 +33,7 @@ fun initKoinApplication(config: KoinAppDeclaration? = null) = koinApplication {
 }
 
 private const val EVENT_STORE_DATABASE_NAME = "EventStore.db"
+private const val READ_MODEL_DATABASE_NAME = "ReadModel.db"
 
 private val appModule = module {
     single<Clock> { Clock.System }
@@ -42,4 +46,11 @@ private val appModule = module {
             .eventStoreDao
     }
     factory<RoomEventStore>().bind<EventStore>()
+    single<ReadModelDatabase> {
+        val dbFile = FileKit.databasesDir / READ_MODEL_DATABASE_NAME
+        Room.databaseBuilder<ReadModelDatabase>(dbFile.path)
+            .setDriver(BundledSQLiteDriver())
+            .buildDatabase()
+    }
+    factory<AddressHistoryDao> { get<ReadModelDatabase>().addressHistoryDao }
 }
