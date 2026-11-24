@@ -16,7 +16,7 @@ class GetProviderIpAddressUseCase(
     private val providerService: ProviderService,
     private val connectionTypeObserver: ConnectionTypeObserver,
     private val providerStrategyExecutor: ProviderStrategyExecutor,
-    private val clock: Clock,
+    private val clock: Clock = Clock.System,
 ) {
     sealed interface Result {
         data object ProviderNotFound : Result

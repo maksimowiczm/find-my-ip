@@ -1,4 +1,4 @@
-package com.maksimowiczm.core.event.di
+package com.maksimowiczm.core.event.koin
 
 import com.maksimowiczm.core.event.EventNotifier
 import com.maksimowiczm.core.event.subscribe

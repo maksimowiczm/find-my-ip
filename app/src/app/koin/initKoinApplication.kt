@@ -19,7 +19,6 @@ import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.databasesDir
 import io.github.vinceglb.filekit.div
 import io.github.vinceglb.filekit.path
-import kotlin.time.Clock
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.bind
 import org.koin.dsl.koinApplication
@@ -36,7 +35,6 @@ private const val EVENT_STORE_DATABASE_NAME = "EventStore.db"
 private const val READ_MODEL_DATABASE_NAME = "ReadModel.db"
 
 private val appModule = module {
-    single<Clock> { Clock.System }
     single<InMemoryEventNotifier>().bind<EventNotifier>()
     single<EventStoreDao> {
         val dbFile = FileKit.databasesDir / EVENT_STORE_DATABASE_NAME
