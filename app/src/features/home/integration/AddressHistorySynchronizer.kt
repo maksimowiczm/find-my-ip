@@ -3,7 +3,7 @@ package com.maksimowiczm.findmyip.features.home.integration
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.EventHandler
 import com.maksimowiczm.core.room.RoomJson.Companion.asRoomJson
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordEvent
+import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordedEvent
 import com.maksimowiczm.findmyip.core.provider.application.ProviderService
 import kotlinx.coroutines.flow.first
 
@@ -13,11 +13,11 @@ class AddressHistorySynchronizer(
 ) : EventHandler {
     override suspend fun handle(event: DomainEvent) =
         when (event) {
-            is ConnectionRecordEvent.Recorded -> handle(event)
+            is ConnectionRecordedEvent -> handle(event)
             else -> Unit
         }
 
-    suspend fun handle(event: ConnectionRecordEvent.Recorded) {
+    suspend fun handle(event: ConnectionRecordedEvent) {
         val provider = providerService.observe(event.providerId).first() ?: return
 
         val entity =

@@ -30,25 +30,22 @@ sealed interface ConnectionRecordCommand {
     ) : ConnectionRecordCommand
 }
 
-@Serializable
-sealed interface ConnectionRecordEvent : DomainEvent {
-    @Serializable
-    data class Recorded(
-        val id: ConnectionRecordId,
-        val ipAddress: IpAddress,
-        val connectionType: ConnectionType,
-        val providerId: ProviderId,
-        val timestamp: Instant,
-    ) : ConnectionRecordEvent
-}
+@Serializable sealed interface ConnectionRecordEvent : DomainEvent
 
-fun ConnectionRecord?.decide(
-    command: ConnectionRecordCommand,
-): List<ConnectionRecordEvent> =
+@Serializable
+data class ConnectionRecordedEvent(
+    val id: ConnectionRecordId,
+    val ipAddress: IpAddress,
+    val connectionType: ConnectionType,
+    val providerId: ProviderId,
+    val timestamp: Instant,
+) : ConnectionRecordEvent
+
+fun ConnectionRecord?.decide(command: ConnectionRecordCommand): List<ConnectionRecordEvent> =
     when (command) {
         is ConnectionRecordCommand.Record ->
             listOf(
-                ConnectionRecordEvent.Recorded(
+                ConnectionRecordedEvent(
                     id = command.id,
                     ipAddress = command.ipAddress,
                     connectionType = command.connectionType,
@@ -59,11 +56,9 @@ fun ConnectionRecord?.decide(
     }
 
 @Suppress("UnusedReceiverParameter")
-fun ConnectionRecord?.apply(
-    event: ConnectionRecordEvent,
-) =
+fun ConnectionRecord?.apply(event: ConnectionRecordEvent) =
     when (event) {
-        is ConnectionRecordEvent.Recorded ->
+        is ConnectionRecordedEvent ->
             ConnectionRecord(
                 id = event.id,
                 ipAddress = event.ipAddress,
