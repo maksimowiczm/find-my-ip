@@ -23,7 +23,6 @@ dependencies:
   - $libs.insert.koin.compose
   - $libs.insert.koin.composeViewmodel
   - $ktor.client.core
-  - $ktor.client.cio
   - $ktor.client.contentNegotiation
   - $ktor.serialization.kotlinx.json
   - $libs.androidx.room.runtime
@@ -33,9 +32,14 @@ dependencies:
 dependencies@android:
   - $compose.uiTooling
   - $libs.androidx.appcompat
+  - $ktor.client.okhttp
 
 dependencies@jvm:
   - $libs.ibm.icu4j
+  - $ktor.client.cio
+
+dependencies@ios:
+  - $ktor.client.darwin
 
 settings:
   kotlin:

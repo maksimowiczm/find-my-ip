@@ -16,6 +16,10 @@ struct ContentView: View {
 
 @main
 struct iosApp: App {
+    init() {
+        ViewControllerKt.startDependencyInjection()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
