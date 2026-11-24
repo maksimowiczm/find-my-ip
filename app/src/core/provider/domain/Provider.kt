@@ -22,20 +22,95 @@ sealed interface ProviderStrategy {
     data class PlainText(override val url: String) : ProviderStrategy
 }
 
-sealed interface ProviderCommand
+sealed interface ProviderCommand {
+    data class Create(
+        val name: String,
+        val strategy: ProviderStrategy,
+    ) : ProviderCommand
+
+    data class Update(
+        val name: String?,
+        val strategy: ProviderStrategy?,
+    ) : ProviderCommand
+
+    data object Delete : ProviderCommand
+}
 
 @Serializable sealed interface ProviderEvent : DomainEvent
 
-fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> = emptyList()
+@Serializable
+data class ProviderCreatedEvent(
+    val id: ProviderId,
+    val name: String,
+    val strategy: ProviderStrategy,
+) : ProviderEvent
 
-fun Provider?.apply(event: ProviderEvent): Provider? = this
+@Serializable
+data class ProviderUpdatedEvent(
+    val id: ProviderId,
+    val name: String?,
+    val strategy: ProviderStrategy?,
+) : ProviderEvent
 
-fun Iterable<ProviderEvent>.toProvider(): Provider =
-    Provider(
-        id = ProviderId(),
-        name = "ipfiy IPv4",
-        strategy = ProviderStrategy.PlainText(url = "https://api.ipify.org"),
-    )
+@Serializable
+data class ProviderDeleted(
+    val id: ProviderId,
+) : ProviderEvent
+
+fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> =
+    when (command) {
+        is ProviderCommand.Create -> {
+            require(this == null) { "Cannot create a provider that already exists" }
+            listOf(
+                ProviderCreatedEvent(
+                    id = ProviderId(),
+                    name = command.name,
+                    strategy = command.strategy,
+                ),
+            )
+        }
+
+        is ProviderCommand.Update -> {
+            requireNotNull(this) { "Cannot update a provider that does not exist" }
+            listOf(
+                ProviderUpdatedEvent(
+                    id = this.id,
+                    name = command.name,
+                    strategy = command.strategy,
+                ),
+            )
+        }
+
+        is ProviderCommand.Delete -> {
+            requireNotNull(this) { "Cannot delete a provider that does not exist" }
+            listOf(
+                ProviderDeleted(
+                    id = this.id,
+                ),
+            )
+        }
+    }
+
+fun Provider?.apply(event: ProviderEvent): Provider? =
+    when (event) {
+        is ProviderCreatedEvent ->
+            Provider(
+                id = event.id,
+                name = event.name,
+                strategy = event.strategy,
+            )
+
+        is ProviderUpdatedEvent ->
+            this?.copy(
+                name = event.name ?: this.name,
+                strategy = event.strategy ?: this.strategy,
+            )
+
+        is ProviderDeleted -> null
+    }
+
+fun Iterable<ProviderEvent>.toProvider(): Provider? =
+    fold(null) { state, event -> state.apply(event) }
 
 val providerDecider =
     Decider<ProviderCommand, ProviderEvent, Provider?>(
