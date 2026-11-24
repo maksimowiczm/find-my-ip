@@ -1,8 +1,6 @@
 package com.maksimowiczm.core.event.room
 
-import androidx.room3.Entity
-import androidx.room3.Index
-import androidx.room3.PrimaryKey
+import androidx.room3.*
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.room.RoomJson
 import kotlin.uuid.Uuid

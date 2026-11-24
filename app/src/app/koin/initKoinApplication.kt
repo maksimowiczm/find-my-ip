@@ -1,6 +1,6 @@
 package com.maksimowiczm.findmyip.app.koin
 
-import androidx.room3.Room
+import androidx.room3.*
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.maksimowiczm.core.event.EventNotifier
 import com.maksimowiczm.core.event.InMemoryEventNotifier

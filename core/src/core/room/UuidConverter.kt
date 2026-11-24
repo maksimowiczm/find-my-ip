@@ -1,6 +1,6 @@
 package com.maksimowiczm.core.room
 
-import androidx.room3.ColumnTypeConverter
+import androidx.room3.*
 import kotlin.uuid.Uuid
 
 class UuidConverter {

@@ -1,6 +1,6 @@
 package com.maksimowiczm.findmyip.app.room
 
-import androidx.room3.ColumnTypeConverter
+import androidx.room3.*
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.room.RoomJson
 import com.maksimowiczm.core.room.roomJsonToString
@@ -15,14 +15,14 @@ import kotlinx.serialization.modules.polymorphic
 
 class RoomJsonDomainEventConverter {
     @ColumnTypeConverter
-    fun fromAsJson(value: RoomJson<DomainEvent>): String =
+    fun fromRoomJson(value: RoomJson<DomainEvent>): String =
         roomEventJson.roomJsonToString(
             PolymorphicSerializer(DomainEvent::class),
             value,
         )
 
     @ColumnTypeConverter
-    fun toAsJson(
+    fun toRoomJson(
         value: String,
     ): RoomJson<DomainEvent> =
         roomEventJson.stringToRoomJson(
