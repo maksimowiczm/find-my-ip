@@ -22,6 +22,7 @@ fun EventNotifier.subscribe(handler: EventHandler) =
     scope.launch(start = CoroutineStart.UNDISPATCHED) { events.collect(handler::handle) }
 
 context(scope: CoroutineScope)
-fun EventNotifier.subscribe(handlers: Iterable<EventHandler>) = scope.launch {
-    handlers.forEach { handler -> subscribe(handler) }
-}
+fun EventNotifier.subscribe(handlers: Iterable<EventHandler>) =
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        handlers.forEach { handler -> subscribe(handler) }
+    }

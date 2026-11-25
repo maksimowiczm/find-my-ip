@@ -13,16 +13,23 @@ data class Provider(
     val id: ProviderId,
     val name: String,
     val strategy: ProviderStrategy,
+    val isActive: Boolean,
 )
 
 @Serializable
 sealed interface ProviderStrategy {
     val url: String
 
-    data class PlainText(override val url: String) : ProviderStrategy
+    @Serializable data class PlainText(override val url: String) : ProviderStrategy
 }
 
 sealed interface ProviderCommand {
+    data class Seed(
+        val id: ProviderId,
+        val name: String,
+        val strategy: ProviderStrategy,
+    ) : ProviderCommand
+
     data class Create(
         val name: String,
         val strategy: ProviderStrategy,
@@ -31,6 +38,7 @@ sealed interface ProviderCommand {
     data class Update(
         val name: String?,
         val strategy: ProviderStrategy?,
+        val isActive: Boolean?,
     ) : ProviderCommand
 
     data object Delete : ProviderCommand
@@ -39,10 +47,19 @@ sealed interface ProviderCommand {
 @Serializable sealed interface ProviderEvent : DomainEvent
 
 @Serializable
+data class ProviderSeededEvent(
+    val id: ProviderId,
+    val name: String,
+    val strategy: ProviderStrategy,
+    val isActive: Boolean,
+) : ProviderEvent
+
+@Serializable
 data class ProviderCreatedEvent(
     val id: ProviderId,
     val name: String,
     val strategy: ProviderStrategy,
+    val isActive: Boolean,
 ) : ProviderEvent
 
 @Serializable
@@ -50,6 +67,7 @@ data class ProviderUpdatedEvent(
     val id: ProviderId,
     val name: String?,
     val strategy: ProviderStrategy?,
+    val isActive: Boolean?,
 ) : ProviderEvent
 
 @Serializable
@@ -59,6 +77,18 @@ data class ProviderDeleted(
 
 fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> =
     when (command) {
+        is ProviderCommand.Seed -> {
+            require(this == null) { "Cannot seed a provider that already exists" }
+            listOf(
+                ProviderSeededEvent(
+                    id = command.id,
+                    name = command.name,
+                    strategy = command.strategy,
+                    isActive = true,
+                ),
+            )
+        }
+
         is ProviderCommand.Create -> {
             require(this == null) { "Cannot create a provider that already exists" }
             listOf(
@@ -66,17 +96,24 @@ fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> =
                     id = ProviderId(),
                     name = command.name,
                     strategy = command.strategy,
+                    isActive = true,
                 ),
             )
         }
 
         is ProviderCommand.Update -> {
             requireNotNull(this) { "Cannot update a provider that does not exist" }
+
+            if (command.name == null && command.strategy == null && command.isActive == null) {
+                return emptyList()
+            }
+
             listOf(
                 ProviderUpdatedEvent(
                     id = this.id,
                     name = command.name,
                     strategy = command.strategy,
+                    isActive = command.isActive,
                 ),
             )
         }
@@ -93,17 +130,27 @@ fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> =
 
 fun Provider?.apply(event: ProviderEvent): Provider? =
     when (event) {
+        is ProviderSeededEvent ->
+            Provider(
+                id = event.id,
+                name = event.name,
+                strategy = event.strategy,
+                isActive = event.isActive,
+            )
+
         is ProviderCreatedEvent ->
             Provider(
                 id = event.id,
                 name = event.name,
                 strategy = event.strategy,
+                isActive = event.isActive,
             )
 
         is ProviderUpdatedEvent ->
             this?.copy(
                 name = event.name ?: this.name,
                 strategy = event.strategy ?: this.strategy,
+                isActive = event.isActive ?: this.isActive,
             )
 
         is ProviderDeleted -> null

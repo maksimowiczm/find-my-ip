@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.ArrowBack
+import com.maksimowiczm.core.compose.icons.outlined.Cloud
 import com.maksimowiczm.core.compose.icons.outlined.Code
 import com.maksimowiczm.core.compose.icons.outlined.PrivacyTip
 import com.maksimowiczm.core.compose.icons.outlined.VolunteerActivism
@@ -41,6 +42,7 @@ import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 @Composable
 fun SettingsApp(
     onBack: () -> Unit,
+    onProvider: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val config = LocalFindMyIpConfig.current
@@ -88,7 +90,7 @@ fun SettingsApp(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.VolunteerActivism,
+                            Icons.Outlined.VolunteerActivism,
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                         )
@@ -118,15 +120,31 @@ fun SettingsApp(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     SegmentedListItem(
-                        onClick = { uriHandler.openUri(config.privacyPolicyUri) },
-                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                        onClick = onProvider,
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 3),
                         colors =
                             ListItemDefaults.segmentedColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
                         leadingContent = {
                             Icon(
-                                imageVector = Icons.Outlined.PrivacyTip,
+                                Icons.Outlined.Cloud,
+                                contentDescription = null,
+                            )
+                        },
+                    ) {
+                        Text("Provider")
+                    }
+                    SegmentedListItem(
+                        onClick = { uriHandler.openUri(config.privacyPolicyUri) },
+                        shapes = ListItemDefaults.segmentedShapes(index = 1, count = 3),
+                        colors =
+                            ListItemDefaults.segmentedColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            ),
+                        leadingContent = {
+                            Icon(
+                                Icons.Outlined.PrivacyTip,
                                 contentDescription = null,
                             )
                         },
@@ -135,14 +153,14 @@ fun SettingsApp(
                     }
                     SegmentedListItem(
                         onClick = { uriHandler.openUri(config.sourceCodeUri) },
-                        shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                        shapes = ListItemDefaults.segmentedShapes(index = 2, count = 3),
                         colors =
                             ListItemDefaults.segmentedColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
                         leadingContent = {
                             Icon(
-                                imageVector = Icons.Outlined.Code,
+                                Icons.Outlined.Code,
                                 contentDescription = null,
                             )
                         },
@@ -160,7 +178,7 @@ fun SettingsApp(
 private fun SettingsAppPreview() {
     FindMyIpTheme {
         CompositionLocalProvider(LocalFindMyIpConfig provides FindMyIpConfig()) {
-            SettingsApp(onBack = {})
+            SettingsApp(onBack = {}, onProvider = {})
         }
     }
 }

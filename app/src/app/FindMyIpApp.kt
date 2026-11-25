@@ -11,11 +11,13 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.core.compose.utility.DateFormatter
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Home
+import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Provider
 import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Settings
 import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.config.LocalFindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.features.home.HomeApp
+import com.maksimowiczm.findmyip.features.provider.ProviderApp
 import com.maksimowiczm.findmyip.features.settings.SettingsApp
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -56,6 +58,17 @@ fun FindMyIpApp(
                                     if (backStack.lastOrNull() is Settings)
                                         backStack.removeLastOrNull()
                                 },
+                                onProvider = {
+                                    backStack.add(Provider)
+                                },
+                            )
+                        }
+                        entry<Provider> {
+                            ProviderApp(
+                                onBack = {
+                                    if (backStack.lastOrNull() is Provider)
+                                        backStack.removeLastOrNull()
+                                },
                             )
                         }
                     },
@@ -69,6 +82,8 @@ private sealed interface FindMyIpNavKey : NavKey {
     @Serializable data object Home : FindMyIpNavKey
 
     @Serializable data object Settings : FindMyIpNavKey
+
+    @Serializable data object Provider : FindMyIpNavKey
 
     companion object {
         @OptIn(ExperimentalSerializationApi::class)

@@ -3,15 +3,19 @@ package com.maksimowiczm.findmyip.features.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
-import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
 import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryEntity
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -21,6 +25,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 internal class HomeViewModel(
+    private val providerReadModel: ProviderReadModel,
     private val getProviderIpAddressUseCase: GetProviderIpAddressUseCase,
     addressHistoryDao: AddressHistoryDao,
     connectionTypeObserver: ConnectionTypeObserver,
@@ -69,12 +74,22 @@ internal class HomeViewModel(
         viewModelScope.launch {
             uiState.update { it.copy(isRefreshing = true) }
 
-            val _ = runCatching {
-                withTimeout(5.seconds) {
-                    delay(200.milliseconds)
-                    getProviderIpAddressUseCase.get(ProviderId())
+            val providers = providerReadModel.observeAll().first().filter { it.isActive }
+
+            val jobs = providers.map { provider ->
+                async {
+                    try {
+                        withTimeout(5.seconds) {
+                            delay(200.milliseconds)
+                            getProviderIpAddressUseCase.get(provider.id)
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {}
                 }
             }
+
+            val _ = jobs.awaitAll()
 
             uiState.update { it.copy(isRefreshing = false) }
         }
@@ -89,6 +104,6 @@ internal class HomeViewModel(
                     ),
             address = ipAddress.value,
             connectionType = connectionType,
-            provider = providerName
+            provider = providerName,
         )
 }
