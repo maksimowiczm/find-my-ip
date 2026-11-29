@@ -28,10 +28,12 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.paging.PagingData
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.core.compose.extensions.add
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Search
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -47,8 +49,10 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 
     HomeApp(
         uiState = uiState,
+        searchResults = viewModel.searchResults,
         onSettings = onSettings,
         onSearchFilter = viewModel::updateSearchFilter,
+        onSearch = viewModel::updateSearchQuery,
         onRefresh = viewModel::refresh,
         modifier = modifier,
     )
@@ -57,8 +61,10 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeApp(
     uiState: HomeUiState,
+    searchResults: Flow<PagingData<IpAddressEntry>>,
     onSettings: () -> Unit,
     onSearchFilter: (SearchFilter) -> Unit,
+    onSearch: (String?) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,7 +104,7 @@ private fun HomeApp(
                     onMenu = { scope.launch { railState.expand() } },
                     onSearchBar = { backStack.add(Search) },
                     onBack = { backStack.removeLastOrNull() },
-                    onSearch = {},
+                    onSearch = onSearch,
                 )
             }
         },
@@ -123,9 +129,13 @@ private fun HomeApp(
                         NavEntry(key) {
                             HomeSearchContent(
                                 uiState = uiState,
-                                contentPadding = contentPadding,
-                                onSearch = {},
+                                searchResults = searchResults,
+                                contentPadding = contentPadding.add(bottom = 8.dp),
                                 onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                                onSearch = {
+                                    textFieldState.setTextAndPlaceCursorAtEnd(it)
+                                    onSearch(it)
+                                },
                                 onSearchFilter = onSearchFilter,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -169,7 +179,7 @@ private fun HomeApp(
             navigationEventState = navigationEventState,
         )
     }
-    HomeScreenModalWideNavigationRail(
+    HomeAppModalWideNavigationRail(
         railState = railState,
         onConnectionTypeClick = { connectionType ->
             onSearchFilter(

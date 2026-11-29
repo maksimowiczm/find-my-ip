@@ -1,0 +1,97 @@
+package com.maksimowiczm.findmyip.core.history.infrastrcture
+
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.filter
+import androidx.paging.map
+import com.maksimowiczm.core.room.RoomJson.Companion.asRoomJson
+import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
+import com.maksimowiczm.findmyip.core.history.domain.AddressHistoryId
+import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
+import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
+import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+internal class RoomHistoryRepository(
+    private val dao: AddressHistoryDao,
+) : HistoryRepository {
+    override fun observeRecent(limitPerProvider: Int): Flow<List<AddressHistory>> =
+        dao.observeRecent(limitPerProvider).map { entries ->
+            entries.map(AddressHistoryEntity::toAddressHistory)
+        }
+
+    override fun search(
+        query: SearchQuery,
+        start: Instant?,
+        endExclusive: Instant?,
+        connectionTypes: Set<ConnectionType>,
+    ): Flow<PagingData<AddressHistory>> =
+        Pager(config = PagingConfig(pageSize = 50, enablePlaceholders = false)) {
+                dao.search(
+                    connectionTypes = connectionTypes.toList(),
+                    startEpochMs = start?.toEpochMilliseconds(),
+                    endExclusiveEpochMs = endExclusive?.toEpochMilliseconds(),
+                    exactAddress = (query as? SearchQuery.Exact)?.address?.toString(),
+                    addressPattern = query.toSqlAddressPattern(),
+                )
+            }
+            .flow
+            .map { entries ->
+                entries
+                    .filter { query.matches(it.ipAddress.value) }
+                    .map(AddressHistoryEntity::toAddressHistory)
+            }
+
+    override suspend fun insert(addressHistory: AddressHistory) {
+        dao.insert(
+            AddressHistoryEntity(
+                uuid = addressHistory.id.uuid,
+                providerId = addressHistory.providerId.value,
+                providerName = addressHistory.providerId.value.toString(),
+                timestampEpochMs = addressHistory.timestamp.toEpochMilliseconds(),
+                ipAddress = addressHistory.address.asRoomJson(),
+                canonicalAddress = addressHistory.address.toString(),
+                connectionType = addressHistory.connectionType,
+            ),
+        )
+    }
+}
+
+private fun SearchQuery.toSqlAddressPattern(): String? {
+    val text =
+        when (this) {
+            is SearchQuery.Prefix -> query.trim()
+            is SearchQuery.Wildcard -> query.trim()
+            else -> return null
+        }
+    if (text.any { it.code > 127 || it == '\u0000' }) return null
+
+    return buildString {
+        for (char in text) {
+            when (char) {
+                '*' if this@toSqlAddressPattern is SearchQuery.Wildcard -> append('%')
+                '%',
+                '_',
+                '\\' -> {
+                    append('\\')
+                    append(char)
+                }
+                else -> append(char)
+            }
+        }
+        if (this@toSqlAddressPattern is SearchQuery.Prefix) append('%')
+    }
+}
+
+private fun AddressHistoryEntity.toAddressHistory() =
+    AddressHistory(
+        id = AddressHistoryId(uuid),
+        timestamp = Instant.fromEpochMilliseconds(timestampEpochMs),
+        address = ipAddress.value,
+        connectionType = connectionType,
+        providerId = ProviderId(providerId),
+    )

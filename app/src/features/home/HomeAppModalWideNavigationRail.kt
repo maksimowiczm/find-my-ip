@@ -26,7 +26,7 @@ import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun HomeScreenModalWideNavigationRail(
+internal fun HomeAppModalWideNavigationRail(
     railState: WideNavigationRailState,
     onConnectionTypeClick: (ConnectionType) -> Unit,
     modifier: Modifier = Modifier,

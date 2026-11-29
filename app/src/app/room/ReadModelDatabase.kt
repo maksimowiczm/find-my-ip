@@ -2,11 +2,11 @@ package com.maksimowiczm.findmyip.app.room
 
 import androidx.room3.*
 import com.maksimowiczm.core.room.UuidConverter
+import com.maksimowiczm.findmyip.core.history.infrastrcture.AddressHistoryDao
+import com.maksimowiczm.findmyip.core.history.infrastrcture.AddressHistoryEntity
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.ProviderReadModelDao
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.ProviderReadModelEntity
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.RoomJsonProviderStrategyConverter
-import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
-import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryEntity
 
 @Database(
     entities = [AddressHistoryEntity::class, ProviderReadModelEntity::class],

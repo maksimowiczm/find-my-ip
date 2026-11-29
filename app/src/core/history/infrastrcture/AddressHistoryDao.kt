@@ -1,0 +1,49 @@
+package com.maksimowiczm.findmyip.core.history.infrastrcture
+
+import androidx.paging.PagingSource
+import androidx.room3.*
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
+import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
+interface AddressHistoryDao {
+    @RewriteQueriesToDropUnusedColumns
+    @Query(
+        """
+        SELECT * FROM (
+            SELECT *, ROW_NUMBER() OVER (
+                PARTITION BY providerId
+                ORDER BY timestampEpochMs DESC, sqliteId DESC
+            ) AS rn
+            FROM AddressHistory
+        )
+        WHERE rn <= :limitPerProvider
+        ORDER BY timestampEpochMs DESC, sqliteId DESC
+        """,
+    )
+    fun observeRecent(limitPerProvider: Int): Flow<List<AddressHistoryEntity>>
+
+    @Query(
+        """
+        SELECT *
+        FROM AddressHistory
+        WHERE connectionType IN (:connectionTypes)
+          AND (:startEpochMs IS NULL OR timestampEpochMs >= :startEpochMs)
+          AND (:endExclusiveEpochMs IS NULL OR timestampEpochMs < :endExclusiveEpochMs)
+          AND (:exactAddress IS NULL OR canonicalAddress = :exactAddress)
+          AND (:addressPattern IS NULL OR canonicalAddress LIKE :addressPattern ESCAPE '\')
+        ORDER BY timestampEpochMs DESC, uuid DESC
+        """,
+    )
+    fun search(
+        connectionTypes: List<ConnectionType>,
+        startEpochMs: Long?,
+        endExclusiveEpochMs: Long?,
+        exactAddress: String?,
+        addressPattern: String?,
+    ): PagingSource<Int, AddressHistoryEntity>
+
+    @Insert suspend fun insert(entity: AddressHistoryEntity)
+}

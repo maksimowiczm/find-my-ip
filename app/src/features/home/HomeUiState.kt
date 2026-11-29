@@ -13,11 +13,12 @@ internal data class HomeUiState(
     val searchHistory: List<String>,
     val searchFilter: SearchFilter,
     val isRefreshing: Boolean,
+    val isSearchActive: Boolean,
 )
 
 @Immutable
 internal data class IpAddressEntry(
-    val provider: String,
+    val provider: String?,
     val timestamp: LocalDateTime,
     val address: IpAddress,
     val connectionType: ConnectionType,

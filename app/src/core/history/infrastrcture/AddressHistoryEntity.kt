@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.features.home.integration
+package com.maksimowiczm.findmyip.core.history.infrastrcture
 
 import androidx.room3.*
 import com.maksimowiczm.core.room.RoomJson
@@ -8,10 +8,12 @@ import kotlin.uuid.Uuid
 
 @Entity(tableName = "AddressHistory")
 data class AddressHistoryEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long,
+    @PrimaryKey(autoGenerate = true) val sqliteId: Long = 0,
+    val uuid: Uuid,
     val providerId: Uuid,
     val providerName: String,
     val timestampEpochMs: Long,
     val ipAddress: RoomJson<IpAddress>,
+    val canonicalAddress: String,
     val connectionType: ConnectionType,
 )

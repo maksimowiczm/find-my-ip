@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -23,6 +25,7 @@ import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -44,6 +47,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.maksimowiczm.core.compose.extensions.bottom
 import com.maksimowiczm.core.compose.extensions.horizontal
 import com.maksimowiczm.core.compose.extensions.plus
@@ -53,6 +58,7 @@ import com.maksimowiczm.core.compose.icons.outlined.ArrowDropDown
 import com.maksimowiczm.core.compose.icons.outlined.Check
 import com.maksimowiczm.core.compose.icons.outlined.History
 import com.maksimowiczm.core.compose.icons.outlined.NorthWest
+import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.icons.outlined.WavingHand
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
@@ -60,6 +66,8 @@ import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
@@ -69,12 +77,14 @@ import kotlinx.datetime.toLocalDateTime
 @Composable
 internal fun HomeSearchContent(
     uiState: HomeUiState,
+    searchResults: Flow<PagingData<IpAddressEntry>>,
     contentPadding: PaddingValues,
     onSearchFilter: (SearchFilter) -> Unit,
-    onSearch: (String) -> Unit,
     onFill: (String) -> Unit,
+    onSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val results = searchResults.collectAsLazyPagingItems()
     val filterHeight = remember { mutableIntStateOf(0) }
     var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -205,6 +215,10 @@ internal fun HomeSearchContent(
                             contentDescription = "Choose connection type",
                         )
                     },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
                 )
             }
             item {
@@ -290,47 +304,88 @@ internal fun HomeSearchContent(
                             contentDescription = "Choose date range",
                         )
                     },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
                 )
             }
         }
-        LazyColumn(
-            contentPadding =
-                contentPadding.horizontal() +
-                    contentPadding.bottom() +
-                    PaddingValues(
-                        top = LocalDensity.current.run { filterHeight.value.toDp() },
-                    ),
-        ) {
-            item {
-                SupportedQueriesCard(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+        if (uiState.isSearchActive && results.itemCount == 0) {
+            Column(
+                modifier =
+                    Modifier.matchParentSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(contentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "No IP addresses found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            items(uiState.searchHistory) { item ->
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            text = item,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            Icons.Outlined.History,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingContent = {
-                        IconButton(onClick = { onFill(item) }) {
-                            Icon(
-                                Icons.Outlined.NorthWest,
-                                contentDescription = "Fill search query",
+        } else {
+            LazyColumn(
+                contentPadding =
+                    contentPadding.horizontal() +
+                        contentPadding.bottom() +
+                        PaddingValues(
+                            top = LocalDensity.current.run { filterHeight.value.toDp() },
+                        ),
+            ) {
+                if (uiState.isSearchActive) {
+                    items(results.itemCount) { index ->
+                        val entry = results[index]
+                        if (entry != null) {
+                            IpAddressCard(
+                                entry = entry,
+                                shape = IpAddressCardDefaults.itemShape(index, results.itemCount),
+                                modifier = Modifier.padding(horizontal = 16.dp),
                             )
+                            if (index != results.itemCount - 1) Spacer(Modifier.height(2.dp))
                         }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onSearch(item) },
-                )
+                    }
+                } else {
+                    item {
+                        SupportedQueriesCard(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    items(uiState.searchHistory) { item ->
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    text = item,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    Icons.Outlined.History,
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingContent = {
+                                IconButton(onClick = { onFill(item) }) {
+                                    Icon(
+                                        Icons.Outlined.NorthWest,
+                                        contentDescription = "Fill search query",
+                                    )
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { onSearch(item) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -413,11 +468,13 @@ private fun HomeSearchContentPreview() {
                     searchHistory = listOf("192.168.1.*", "192.168.1.0/24"),
                     searchFilter = searchFilter,
                     isRefreshing = false,
+                    isSearchActive = false,
                 ),
+            searchResults = remember { flowOf(PagingData.empty()) },
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             onSearchFilter = { searchFilter = it },
-            onSearch = {},
             onFill = {},
+            onSearch = {},
         )
     }
 }

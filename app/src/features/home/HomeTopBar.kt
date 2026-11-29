@@ -99,6 +99,7 @@ fun HomeTopBar(
                     onSearch = onSearch,
                     onClear = {
                         textFieldState.clearText()
+                        onSearch(null)
                     },
                     modifier =
                         Modifier.sizeIn(
@@ -264,10 +265,7 @@ private fun SearchBarContent(
         ) {
             if (!isClosed && textFieldState.text.isNotEmpty()) {
                 IconButton(
-                    onClick = {
-                        textFieldState.clearText()
-                        onClear()
-                    },
+                    onClick = onClear,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(

@@ -2,15 +2,22 @@ package com.maksimowiczm.findmyip.features.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.map
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
+import com.maksimowiczm.findmyip.core.history.application.SearchHistoryService
+import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
+import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
+import com.maksimowiczm.findmyip.core.history.domain.SearchHistory
+import com.maksimowiczm.findmyip.core.history.domain.SearchHistoryCommand
+import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
+import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
-import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
-import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryEntity
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
@@ -22,12 +29,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,49 +48,71 @@ import kotlinx.datetime.toLocalDateTime
 internal class HomeViewModel(
     private val providerReadModel: ProviderReadModel,
     private val getProviderIpAddressUseCase: GetProviderIpAddressUseCase,
-    addressHistoryDao: AddressHistoryDao,
+    historyRepository: HistoryRepository,
     connectionTypeObserver: ConnectionTypeObserver,
+    private val searchQueryParser: SearchQueryParser,
+    private val searchHistoryService: SearchHistoryService,
 ) : ViewModel() {
     private val isRefreshing = MutableStateFlow(false)
     private val current = MutableStateFlow<Map<ProviderId, IpAddressEntry>>(emptyMap())
     private val searchFilter =
         MutableStateFlow(SearchFilter(connectionTypes = emptySet(), dateRange = null))
+    private val searchQuery = MutableStateFlow<SearchQuery>(SearchQuery.Blank)
+    private val recentHistory = historyRepository.observeRecent(limitPerProvider = 3)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val filteredHistory: Flow<Pair<SearchFilter, List<AddressHistoryEntity>>> =
-        searchFilter.flatMapLatest { filter ->
-            val timeZone = TimeZone.currentSystemDefault()
-            val range = filter.dateRange
-            addressHistoryDao
-                .observe(
+    private val filteredHistory: Flow<PagingData<AddressHistory>> =
+        combine(searchFilter, searchQuery) { filter, query -> filter to query }
+            .flatMapLatest { [filter, query] ->
+                val timeZone = TimeZone.currentSystemDefault()
+                val range = filter.dateRange
+                historyRepository.search(
+                    query = query,
                     connectionTypes =
-                        filter.connectionTypes.ifEmpty { ConnectionType.entries.toSet() }.toList(),
-                    startEpochMs = range?.start?.atStartOfDayIn(timeZone)?.toEpochMilliseconds(),
-                    endExclusiveEpochMs =
-                        range
-                            ?.end
-                            ?.plus(DatePeriod(days = 1))
-                            ?.atStartOfDayIn(timeZone)
-                            ?.toEpochMilliseconds(),
+                        filter.connectionTypes.ifEmpty { ConnectionType.entries.toSet() },
+                    start = range?.start?.atStartOfDayIn(timeZone),
+                    endExclusive = range?.end?.plus(DatePeriod(days = 1))?.atStartOfDayIn(timeZone),
                 )
-                .map { history -> filter to history }
-                .onStart { emit(filter to emptyList()) }
+            }
+            .cachedIn(viewModelScope)
+
+    private val providerNameMap: Flow<Map<ProviderId, String>> =
+        providerReadModel.observeAll().map { providers ->
+            providers.associate { it.id to it.name }
         }
+
+    val searchResults: Flow<PagingData<IpAddressEntry>> =
+        combine(filteredHistory, providerNameMap) { history, providerNames ->
+                history.map { it.toIpAddressEntry(providerNames[it.providerId]) }
+            }
+            .cachedIn(viewModelScope)
 
     val uiState: StateFlow<HomeUiState> =
         combine(
                 isRefreshing,
                 current,
-                filteredHistory,
-            ) { isRefreshing, current, [searchFilter, history] ->
-                val historyEntries = history.map { it.toIpAddressEntry() }
+                recentHistory,
+                combine(searchFilter, searchQuery) { filter, query -> filter to query },
+                providerNameMap,
+                searchHistoryService.observe(),
+            ) { args ->
+                val isRefreshing = args[0] as Boolean
+                val current = args[1] as Map<ProviderId, IpAddressEntry>
+                val recent = args[2] as List<AddressHistory>
+                val [filter, query] = args[3] as Pair<SearchFilter, SearchQuery>
+                val providerNames = args[4] as Map<ProviderId, String>
+                val searchHistory = args[5] as SearchHistory
 
                 HomeUiState(
                     current = current.values.toList(),
-                    recent = historyEntries,
-                    searchHistory = emptyList(),
+                    recent = recent.map { it.toIpAddressEntry(providerNames[it.providerId]) },
+                    searchHistory = searchHistory.history.map { it.query },
                     isRefreshing = isRefreshing,
-                    searchFilter = searchFilter,
+                    searchFilter = filter,
+                    isSearchActive =
+                        query != SearchQuery.Blank ||
+                            filter.connectionTypes.isNotEmpty() ||
+                            filter.dateRange != null,
                 )
             }
             .stateIn(
@@ -96,16 +125,34 @@ internal class HomeViewModel(
                         searchHistory = emptyList(),
                         isRefreshing = false,
                         searchFilter = SearchFilter(connectionTypes = emptySet(), dateRange = null),
+                        isSearchActive = false,
                     ),
             )
 
     init {
         connectionTypeObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
         providerReadModel.observeAll().onEach { refresh() }.launchIn(viewModelScope)
+        searchQuery
+            .filterIsInstance<SearchQuery.NotBlank>()
+            .onEach { query ->
+                searchHistoryService.handle(SearchHistoryCommand.RecordSearchQuery(query))
+            }
+            .launchIn(viewModelScope)
     }
 
     fun updateSearchFilter(searchFilter: SearchFilter) {
         this.searchFilter.update { searchFilter }
+    }
+
+    fun updateSearchQuery(query: String?) {
+        searchQuery.value =
+            if (query == null) SearchQuery.Blank
+            else
+                try {
+                    searchQueryParser.parse(query)
+                } catch (_: IllegalArgumentException) {
+                    return
+                }
     }
 
     fun refresh() {
@@ -123,6 +170,7 @@ internal class HomeViewModel(
                                     GetProviderIpAddressUseCase.Result.ProviderNotFound -> null
                                     is GetProviderIpAddressUseCase.Result.ProviderStrategyError ->
                                         null
+
                                     is GetProviderIpAddressUseCase.Result.Success ->
                                         provider.id to
                                             IpAddressEntry(
@@ -149,14 +197,10 @@ internal class HomeViewModel(
         }
     }
 
-    private fun AddressHistoryEntity.toIpAddressEntry(): IpAddressEntry =
+    private fun AddressHistory.toIpAddressEntry(providerName: String?): IpAddressEntry =
         IpAddressEntry(
-            timestamp =
-                Instant.fromEpochMilliseconds(timestampEpochMs)
-                    .toLocalDateTime(
-                        TimeZone.currentSystemDefault(),
-                    ),
-            address = ipAddress.value,
+            timestamp = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()),
+            address = address,
             connectionType = connectionType,
             provider = providerName,
         )

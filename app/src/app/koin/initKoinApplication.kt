@@ -13,9 +13,9 @@ import com.maksimowiczm.findmyip.app.room.ReadModelDatabase
 import com.maksimowiczm.findmyip.app.room.ReadModelDatabase.Companion.buildDatabase
 import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
 import com.maksimowiczm.findmyip.core.coreModule
+import com.maksimowiczm.findmyip.core.history.infrastrcture.AddressHistoryDao
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.ProviderReadModelDao
 import com.maksimowiczm.findmyip.features.featuresModule
-import com.maksimowiczm.findmyip.features.home.integration.AddressHistoryDao
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.databasesDir
 import io.github.vinceglb.filekit.div

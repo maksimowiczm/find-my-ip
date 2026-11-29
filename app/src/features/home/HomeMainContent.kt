@@ -3,37 +3,27 @@ package com.maksimowiczm.findmyip.features.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.Search
-import com.maksimowiczm.core.compose.utility.LocalDateFormatter
-import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
@@ -69,8 +59,7 @@ internal fun HomeMainContent(
         if (!hasCurrent && !hasRecent)
             Column(
                 modifier =
-                    Modifier
-                        .matchParentSize()
+                    Modifier.matchParentSize()
                         .verticalScroll(rememberScrollState())
                         .padding(contentPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -152,107 +141,6 @@ internal fun HomeMainContent(
     }
 }
 
-@Composable
-private fun IpAddressCard(
-    entry: IpAddressEntry,
-    modifier: Modifier = Modifier,
-    colors: IpAddressCardColors = IpAddressCardDefaults.colors(),
-    shape: Shape = IpAddressCardDefaults.shape,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = shape,
-        color = colors.containerColor,
-        contentColor = colors.contentColor,
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = LocalDateFormatter.current.formatDateTime(entry.timestamp),
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                )
-                Spacer(
-                    Modifier
-                        .widthIn(min = 8.dp)
-                        .weight(1f)
-                )
-                Text(
-                    text = entry.provider,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                entry.connectionType.Icon(Modifier.size(24.dp))
-                Text(
-                    text = entry.address.toString(),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-        }
-    }
-}
-
-@Immutable
-data class IpAddressCardColors(
-    val containerColor: Color,
-    val contentColor: Color,
-)
-
-object IpAddressCardDefaults {
-    val shape: CornerBasedShape
-        @Composable get() = MaterialTheme.shapes.large
-
-    @Composable
-    fun itemShape(index: Int, total: Int): Shape {
-        return when {
-            total <= 1 -> shape
-            index == 0 ->
-                shape.copy(
-                    bottomStart = MaterialTheme.shapes.extraSmall.bottomStart,
-                    bottomEnd = MaterialTheme.shapes.extraSmall.bottomEnd,
-                )
-
-            index == total - 1 ->
-                shape.copy(
-                    topStart = MaterialTheme.shapes.extraSmall.topStart,
-                    topEnd = MaterialTheme.shapes.extraSmall.topEnd,
-                )
-
-            else -> MaterialTheme.shapes.extraSmall
-        }
-    }
-
-    @Composable
-    fun colors(
-        containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor: Color = contentColorFor(containerColor),
-    ): IpAddressCardColors =
-        IpAddressCardColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
-        )
-
-    @Composable
-    fun currentCardColors(
-        containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    ): IpAddressCardColors =
-        IpAddressCardColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
-        )
-}
-
 @Preview
 @Composable
 private fun HomeMainContentPreview() {
@@ -271,7 +159,7 @@ private fun HomeMainContentPreview() {
                                         0x7F000001u,
                                     ),
                                 connectionType = ConnectionType.Wifi,
-                                provider = "ipify IPv4"
+                                provider = "ipify IPv4",
                             ),
                             IpAddressEntry(
                                 timestamp =
@@ -282,7 +170,7 @@ private fun HomeMainContentPreview() {
                                         0xC0A80164u,
                                     ),
                                 connectionType = ConnectionType.Ethernet,
-                                provider = "ipify IPv4"
+                                provider = "ipify IPv4",
                             ),
                         ),
                     recent =
@@ -297,7 +185,7 @@ private fun HomeMainContentPreview() {
                                         0x0000000000000001uL,
                                     ),
                                 connectionType = ConnectionType.Cellular,
-                                provider = "ipify IPv6"
+                                provider = "ipify IPv6",
                             ),
                         ),
                     searchHistory = listOf("192.168.1.1", "10.0.0.1", "localhost"),
@@ -307,6 +195,7 @@ private fun HomeMainContentPreview() {
                             dateRange = null,
                         ),
                     isRefreshing = true,
+                    isSearchActive = false,
                 ),
             onRefresh = {},
             contentPadding = PaddingValues(16.dp),
@@ -331,6 +220,7 @@ private fun HomeMainContentEmptyPreview() {
                             dateRange = null,
                         ),
                     isRefreshing = false,
+                    isSearchActive = false,
                 ),
             onRefresh = {},
             contentPadding = PaddingValues(16.dp),

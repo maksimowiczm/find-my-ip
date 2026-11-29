@@ -20,6 +20,8 @@ dependencies:
   - $libs.androidx.lifecycle.runtime.compose
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.viewmodel.navigation3
+  - $libs.androidx.paging.compose
+  - $libs.androidx.room.paging
   - $libs.androidx.room.runtime
   - $libs.androidx.sqlite.bundled
   - $libs.insert.koin.compose
