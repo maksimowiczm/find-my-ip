@@ -50,4 +50,19 @@ interface AddressHistoryDao {
     ): PagingSource<Int, AddressHistoryEntity>
 
     @Insert suspend fun insert(entity: AddressHistoryEntity)
+
+    @Query(
+        """
+        SELECT * FROM AddressHistory
+        WHERE providerId = :providerId
+        ORDER BY timestampEpochMs DESC, sqliteId DESC
+        LIMIT 1
+        """,
+    )
+    suspend fun getLatest(providerId: Uuid): AddressHistoryEntity?
+
+    @Transaction
+    suspend fun withWriteTransaction(block: suspend () -> Unit) {
+        block()
+    }
 }

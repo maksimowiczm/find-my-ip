@@ -10,6 +10,7 @@ import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistoryId
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
+import com.maksimowiczm.findmyip.core.history.domain.HistoryWriteScope
 import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlin.time.Instant
@@ -49,7 +50,26 @@ internal class RoomHistoryRepository(
                     .map(AddressHistoryEntity::toAddressHistory)
             }
 
+    override suspend fun withWriteTransaction(block: suspend HistoryWriteScope.() -> Unit) {
+        dao.withWriteTransaction {
+            RoomHistoryWriteScope(dao).use {
+                it.block()
+            }
+        }
+    }
+}
+
+private class RoomHistoryWriteScope(private val dao: AddressHistoryDao) :
+    HistoryWriteScope, AutoCloseable {
+    private var active = true
+
+    override suspend fun getLatest(providerId: ProviderId): AddressHistory? {
+        check(active) { "History write transaction has ended" }
+        return dao.getLatest(providerId.value)?.toAddressHistory()
+    }
+
     override suspend fun insert(addressHistory: AddressHistory) {
+        check(active) { "History write transaction has ended" }
         dao.insert(
             AddressHistoryEntity(
                 uuid = addressHistory.id.uuid,
@@ -61,6 +81,10 @@ internal class RoomHistoryRepository(
                 connectionType = addressHistory.connectionType,
             ),
         )
+    }
+
+    override fun close() {
+        active = false
     }
 }
 

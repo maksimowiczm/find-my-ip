@@ -10,13 +10,20 @@ class AddressHistorySynchronizer(val historyRepository: HistoryRepository) : Eve
     override suspend fun handle(event: DomainEvent) {
         if (event !is ConnectionRecordedEvent) return
 
-        historyRepository.insert(
-            AddressHistory(
-                timestamp = event.timestamp,
-                address = event.ipAddress,
-                connectionType = event.connectionType,
-                providerId = event.providerId,
-            ),
-        )
+        historyRepository.withWriteTransaction {
+            val latest = getLatest(event.providerId)
+            if (latest?.address == event.ipAddress) {
+                return@withWriteTransaction
+            }
+
+            insert(
+                AddressHistory(
+                    timestamp = event.timestamp,
+                    address = event.ipAddress,
+                    connectionType = event.connectionType,
+                    providerId = event.providerId,
+                ),
+            )
+        }
     }
 }

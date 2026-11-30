@@ -17,5 +17,5 @@ interface HistoryRepository {
         providerIds: Set<ProviderId>,
     ): Flow<PagingData<AddressHistory>>
 
-    suspend fun insert(addressHistory: AddressHistory)
+    suspend fun withWriteTransaction(block: suspend HistoryWriteScope.() -> Unit)
 }
