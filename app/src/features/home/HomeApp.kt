@@ -39,6 +39,7 @@ import com.maksimowiczm.core.compose.extensions.rememberShouldShowCopyFeedback
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Search
+import com.maksimowiczm.findmyip.resources.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -46,6 +47,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -87,12 +89,14 @@ private fun HomeApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboard = LocalClipboard.current
     val showCopyFeedback = clipboard.rememberShouldShowCopyFeedback()
+    val ipAddressText = stringResource(Res.string.headline_ip_address)
+    val ipAddressCopiedMessage = stringResource(Res.string.message_ip_address_copied)
     val onCopyAddress: (IpAddress) -> Unit = { address ->
         scope.launch {
-            clipboard.copyText("IP address", address.toString())
+            clipboard.copyText(ipAddressText, address.toString())
             if (showCopyFeedback) {
                 snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar("IP address copied")
+                snackbarHostState.showSnackbar(ipAddressCopiedMessage)
             }
         }
     }

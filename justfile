@@ -18,7 +18,7 @@ format-all:
 
 # Fix apostrophes in strings.xml files
 fix-strings:
-    @find app/src/commonMain/composeResources -type f -name "strings.xml" | while read -r file; do \
+    @find app/composeResources -type f -name "strings.xml" | while read -r file; do \
         sed -i "s/\\\'/'/g" "$file"; \
         echo "Processed: $file"; \
     done
@@ -26,7 +26,7 @@ fix-strings:
 # Find unused string resources in .kt files
 find-unused-strings:
     #!/usr/bin/env bash
-    STRINGS_FILE="app/src/commonMain/composeResources/values/strings.xml"
+    STRINGS_FILE="app/composeResources/values/strings.xml"
 
     ALL_NAMES=$(grep -oP '(?<=<string name=")[^"]+' "$STRINGS_FILE" | sort -u)
     USED_NAMES=$(grep -rohw --include='*.kt' --exclude-dir=build -f <(echo "$ALL_NAMES") . | sort -u)

@@ -47,6 +47,8 @@ import com.maksimowiczm.core.compose.icons.outlined.ChevronBackward
 import com.maksimowiczm.core.compose.icons.outlined.Close
 import com.maksimowiczm.core.compose.icons.outlined.Menu
 import com.maksimowiczm.core.compose.icons.outlined.Search
+import com.maksimowiczm.findmyip.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +71,7 @@ fun HomeTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Menu,
-                    contentDescription = "Open Menu",
+                    contentDescription = stringResource(Res.string.action_open_menu),
                 )
             }
         },
@@ -80,7 +82,7 @@ fun HomeTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
-                    contentDescription = "Open Settings",
+                    contentDescription = stringResource(Res.string.action_open_settings),
                 )
             }
         },
@@ -217,7 +219,7 @@ private fun SearchBarContent(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(Res.string.action_search),
                 )
             }
         } else {
@@ -231,7 +233,7 @@ private fun SearchBarContent(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.ChevronBackward,
-                    contentDescription = "Close",
+                    contentDescription = stringResource(Res.string.action_close),
                 )
             }
         }
@@ -242,7 +244,7 @@ private fun SearchBarContent(
             ) {
                 if (it)
                     Text(
-                        text = "Find My IP",
+                        text = stringResource(Res.string.headline_find_my_ip),
                         modifier = Modifier.wrapContentSize(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -250,7 +252,7 @@ private fun SearchBarContent(
                     )
                 else
                     Text(
-                        text = "Search",
+                        text = stringResource(Res.string.message_search_hint),
                         modifier = Modifier.wrapContentSize(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -270,7 +272,7 @@ private fun SearchBarContent(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(Res.string.action_clear),
                     )
                 }
             }

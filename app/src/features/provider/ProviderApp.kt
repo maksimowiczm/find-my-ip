@@ -26,6 +26,8 @@ import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.ArrowBack
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import com.maksimowiczm.findmyip.resources.*
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -56,7 +58,7 @@ internal fun ProviderApp(
         modifier = modifier,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("Provider") },
+                title = { Text(stringResource(Res.string.headline_provider)) },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -64,7 +66,7 @@ internal fun ProviderApp(
                     ) {
                         Icon(
                             Icons.Outlined.ArrowBack,
-                            "Go back",
+                            stringResource(Res.string.action_go_back),
                         )
                     }
                 },

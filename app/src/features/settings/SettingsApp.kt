@@ -60,7 +60,7 @@ fun SettingsApp(
         modifier = modifier,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(Res.string.headline_settings)) },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -68,7 +68,7 @@ fun SettingsApp(
                     ) {
                         Icon(
                             Icons.Outlined.ArrowBack,
-                            "Go back",
+                            stringResource(Res.string.action_go_back),
                         )
                     }
                 },
@@ -109,11 +109,11 @@ fun SettingsApp(
                         )
                         Column {
                             Text(
-                                text = "Sponsor",
+                                text = stringResource(Res.string.headline_sponsor),
                                 style = MaterialTheme.typography.headlineSmall,
                             )
                             Text(
-                                text = "Support the app's growth",
+                                text = stringResource(Res.string.description_support_growth),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
@@ -146,7 +146,7 @@ fun SettingsApp(
                             )
                         },
                     ) {
-                        Text("Provider")
+                        Text(stringResource(Res.string.headline_provider))
                     }
                     if (openLanguageSettings != null) {
                         SegmentedListItem(
@@ -184,7 +184,7 @@ fun SettingsApp(
                             )
                         },
                     ) {
-                        Text("Privacy policy")
+                        Text(stringResource(Res.string.headline_privacy_policy))
                     }
                     SegmentedListItem(
                         onClick = { uriHandler.openUri(config.sourceCodeUri) },
@@ -204,7 +204,7 @@ fun SettingsApp(
                             )
                         },
                     ) {
-                        Text("Source code")
+                        Text(stringResource(Res.string.headline_source_code))
                     }
                 }
             }

@@ -25,7 +25,9 @@ import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import com.maksimowiczm.findmyip.resources.*
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun HomeAppModalWideNavigationRail(
@@ -52,7 +54,7 @@ internal fun HomeAppModalWideNavigationRail(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.MenuOpen,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(Res.string.action_close),
                     )
                 }
             }
@@ -72,7 +74,7 @@ internal fun HomeAppModalWideNavigationRail(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = "Connection type",
+                text = stringResource(Res.string.headline_connection_type),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 36.dp),
@@ -88,7 +90,7 @@ internal fun HomeAppModalWideNavigationRail(
             }
             if (providers.isNotEmpty()) {
                 Text(
-                    text = "Provider",
+                    text = stringResource(Res.string.headline_provider),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 36.dp, top = 8.dp),

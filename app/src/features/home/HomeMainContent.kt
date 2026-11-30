@@ -29,9 +29,11 @@ import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun HomeMainContent(
@@ -75,7 +77,7 @@ internal fun HomeMainContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "No IP addresses found",
+                    text = stringResource(Res.string.message_no_ip_addresses_found),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -88,7 +90,7 @@ internal fun HomeMainContent(
                 if (hasCurrent) {
                     item {
                         Text(
-                            text = "Current",
+                            text = stringResource(Res.string.headline_current),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -127,7 +129,7 @@ internal fun HomeMainContent(
                 if (hasRecent) {
                     item {
                         Text(
-                            text = "Recent",
+                            text = stringResource(Res.string.headline_recent),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -67,6 +67,7 @@ import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -75,6 +76,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -122,7 +124,7 @@ internal fun HomeSearchContent(
                         pickerState.selectedStartDateMillis != null &&
                             pickerState.selectedEndDateMillis != null,
                 ) {
-                    Text("Confirm")
+                    Text(stringResource(Res.string.action_confirm))
                 }
             },
             dismissButton = {
@@ -130,7 +132,7 @@ internal fun HomeSearchContent(
                     onClick = { showDateRangePicker = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         ) {
@@ -165,7 +167,7 @@ internal fun HomeSearchContent(
                     onClick = { expanded = !expanded },
                     label = {
                         if (dateRange == null) {
-                            Text("Date")
+                            Text(stringResource(Res.string.headline_date))
                         } else {
                             Text(
                                 dateFormatter.formatDateRange(
@@ -187,9 +189,10 @@ internal fun HomeSearchContent(
                                     .date
                             val presets =
                                 listOf(
-                                    "All time" to null,
-                                    "Today" to DateRange(today, today),
-                                    "Yesterday" to
+                                    stringResource(Res.string.option_all_time) to null,
+                                    stringResource(Res.string.option_today) to
+                                        DateRange(today, today),
+                                    stringResource(Res.string.option_yesterday) to
                                         DateRange(
                                             today - DatePeriod(days = 1),
                                             today - DatePeriod(days = 1),
@@ -220,7 +223,7 @@ internal fun HomeSearchContent(
                                         expanded = false
                                         showDateRangePicker = true
                                     },
-                                    text = { Text("Custom range") },
+                                    text = { Text(stringResource(Res.string.option_custom_range)) },
                                     shapes = MenuDefaults.itemShape(presets.size, count),
                                     checkedLeadingIcon = {
                                         Icon(Icons.Outlined.Check, contentDescription = null)
@@ -232,7 +235,8 @@ internal fun HomeSearchContent(
                     trailingIcon = {
                         Icon(
                             Icons.Outlined.ArrowDropDown,
-                            contentDescription = "Choose date range",
+                            contentDescription =
+                                stringResource(Res.string.action_choose_date_range),
                         )
                     },
                     colors =
@@ -248,7 +252,8 @@ internal fun HomeSearchContent(
                     onClick = { expanded = !expanded },
                     label = {
                         val text =
-                            if (uiState.searchFilter.connectionTypes.isEmpty()) "Connection type"
+                            if (uiState.searchFilter.connectionTypes.isEmpty())
+                                stringResource(Res.string.headline_connection_type)
                             else
                                 buildString {
                                     append(
@@ -305,7 +310,8 @@ internal fun HomeSearchContent(
                     trailingIcon = {
                         Icon(
                             Icons.Outlined.ArrowDropDown,
-                            contentDescription = "Choose connection type",
+                            contentDescription =
+                                stringResource(Res.string.action_choose_connection_type),
                         )
                     },
                     colors =
@@ -333,7 +339,8 @@ internal fun HomeSearchContent(
                         val firstSelectedId = selectedIds.firstOrNull()
                         val selectedProvider = providers.firstOrNull { it.id == firstSelectedId }
                         Text(
-                            if (selectedProvider == null) "Provider"
+                            if (selectedProvider == null)
+                                stringResource(Res.string.headline_provider)
                             else
                                 buildString {
                                     append(selectedProvider.name)
@@ -380,7 +387,7 @@ internal fun HomeSearchContent(
                     trailingIcon = {
                         Icon(
                             Icons.Outlined.ArrowDropDown,
-                            contentDescription = "Choose provider",
+                            contentDescription = stringResource(Res.string.action_choose_provider),
                         )
                     },
                     colors =
@@ -406,7 +413,7 @@ internal fun HomeSearchContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "No IP addresses found",
+                    text = stringResource(Res.string.message_no_ip_addresses_found),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -469,7 +476,8 @@ internal fun HomeSearchContent(
                                 IconButton(onClick = { onFill(item) }) {
                                     Icon(
                                         Icons.Outlined.NorthWest,
-                                        contentDescription = "Fill search query",
+                                        contentDescription =
+                                            stringResource(Res.string.action_fill_search_query),
                                     )
                                 }
                             },
@@ -507,13 +515,12 @@ private fun SupportedQueriesCard(
                     modifier = Modifier.size(24.dp),
                 )
                 Text(
-                    text = "Supported queries",
+                    text = stringResource(Res.string.headline_supported_queries),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
             Text(
-                text =
-                    "You can search using an exact address, prefix, wildcard, CIDR subnet, or range.",
+                text = stringResource(Res.string.description_supported_queries_help),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Column(
