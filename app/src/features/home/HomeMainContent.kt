@@ -1,5 +1,6 @@
 package com.maksimowiczm.findmyip.features.home
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.Search
+import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
@@ -35,6 +37,7 @@ import kotlinx.datetime.toLocalDateTime
 internal fun HomeMainContent(
     uiState: HomeUiState,
     onRefresh: () -> Unit,
+    onCopyAddress: (IpAddress) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -94,14 +97,23 @@ internal fun HomeMainContent(
                     itemsIndexed(
                         items = uiState.current,
                     ) { index, entry ->
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val shape =
+                            rememberInteractionAnimatedShape(
+                                shapes =
+                                    IpAddressCardDefaults.interactionShapes(
+                                        index,
+                                        uiState.current.size,
+                                    ),
+                                interactionSource = interactionSource,
+                            )
+
                         IpAddressCard(
                             entry = entry,
+                            onClick = { onCopyAddress(entry.address) },
+                            interactionSource = interactionSource,
                             colors = IpAddressCardDefaults.currentCardColors(),
-                            shape =
-                                IpAddressCardDefaults.itemShape(
-                                    index = index,
-                                    total = uiState.current.size,
-                                ),
+                            shape = shape,
                         )
 
                         if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
@@ -124,14 +136,23 @@ internal fun HomeMainContent(
                     itemsIndexed(
                         items = uiState.recent,
                     ) { index, entry ->
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val shape =
+                            rememberInteractionAnimatedShape(
+                                shapes =
+                                    IpAddressCardDefaults.interactionShapes(
+                                        index,
+                                        uiState.recent.size,
+                                    ),
+                                interactionSource = interactionSource,
+                            )
+
                         IpAddressCard(
                             entry = entry,
+                            onClick = { onCopyAddress(entry.address) },
+                            interactionSource = interactionSource,
                             colors = IpAddressCardDefaults.colors(),
-                            shape =
-                                IpAddressCardDefaults.itemShape(
-                                    index = index,
-                                    total = uiState.recent.size,
-                                ),
+                            shape = shape,
                         )
 
                         if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
@@ -198,6 +219,7 @@ private fun HomeMainContentPreview() {
                     isSearchActive = false,
                 ),
             onRefresh = {},
+            onCopyAddress = {},
             contentPadding = PaddingValues(16.dp),
             modifier = Modifier.fillMaxSize(),
         )
@@ -223,6 +245,7 @@ private fun HomeMainContentEmptyPreview() {
                     isSearchActive = false,
                 ),
             onRefresh = {},
+            onCopyAddress = {},
             contentPadding = PaddingValues(16.dp),
             modifier = Modifier.fillMaxSize(),
         )

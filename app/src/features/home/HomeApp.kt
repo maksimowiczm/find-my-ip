@@ -7,6 +7,8 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -14,6 +16,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
@@ -31,6 +34,9 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.PagingData
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.core.compose.extensions.add
+import com.maksimowiczm.core.compose.extensions.copyText
+import com.maksimowiczm.core.compose.extensions.rememberShouldShowCopyFeedback
+import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Search
 import kotlinx.coroutines.flow.Flow
@@ -78,6 +84,19 @@ private fun HomeApp(
     val isSearch by remember { derivedStateOf { backStack.lastOrNull() is Search } }
     val searchTransitionProgress = remember { Animatable(if (isSearch) 0f else 1f) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val clipboard = LocalClipboard.current
+    val showCopyFeedback = clipboard.rememberShouldShowCopyFeedback()
+    val onCopyAddress: (IpAddress) -> Unit = { address ->
+        scope.launch {
+            clipboard.copyText("IP address", address.toString())
+            if (showCopyFeedback) {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar("IP address copied")
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -108,6 +127,7 @@ private fun HomeApp(
                 )
             }
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
         val uiState by rememberUpdatedState(uiState)
 
@@ -119,6 +139,7 @@ private fun HomeApp(
                             HomeMainContent(
                                 uiState = uiState,
                                 onRefresh = onRefresh,
+                                onCopyAddress = onCopyAddress,
                                 contentPadding =
                                     contentPadding.add(horizontal = 16.dp, vertical = 8.dp),
                                 modifier = Modifier.fillMaxSize(),
@@ -137,6 +158,7 @@ private fun HomeApp(
                                     onSearch(it)
                                 },
                                 onSearchFilter = onSearchFilter,
+                                onCopyAddress = onCopyAddress,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

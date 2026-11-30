@@ -1,5 +1,6 @@
 package com.maksimowiczm.findmyip.features.home
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,18 +20,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.maksimowiczm.core.compose.utility.InteractionShapes
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
 
 @Composable
 internal fun IpAddressCard(
     entry: IpAddressEntry,
+    onClick: () -> Unit,
+    interactionSource: MutableInteractionSource,
     modifier: Modifier = Modifier,
     colors: IpAddressCardColors = IpAddressCardDefaults.colors(),
     shape: Shape = IpAddressCardDefaults.shape,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
+        interactionSource = interactionSource,
         shape = shape,
         color = colors.containerColor,
         contentColor = colors.contentColor,
@@ -100,6 +106,19 @@ internal object IpAddressCardDefaults {
 
             else -> MaterialTheme.shapes.extraSmall
         }
+    }
+
+    @Composable
+    fun interactionShapes(index: Int, total: Int): InteractionShapes {
+        return InteractionShapes(
+            shape =
+                itemShape(
+                    index = index,
+                    total = total,
+                )
+                    as CornerBasedShape,
+            pressedShape = MaterialTheme.shapes.large,
+        )
     }
 
     @Composable

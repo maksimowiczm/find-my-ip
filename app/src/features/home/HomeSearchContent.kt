@@ -1,6 +1,7 @@
 package com.maksimowiczm.findmyip.features.home
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,8 +62,10 @@ import com.maksimowiczm.core.compose.icons.outlined.NorthWest
 import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.icons.outlined.WavingHand
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
+import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
+import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -82,6 +85,7 @@ internal fun HomeSearchContent(
     onSearchFilter: (SearchFilter) -> Unit,
     onFill: (String) -> Unit,
     onSearch: (String) -> Unit,
+    onCopyAddress: (IpAddress) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val results = searchResults.collectAsLazyPagingItems()
@@ -345,9 +349,22 @@ internal fun HomeSearchContent(
                     items(results.itemCount) { index ->
                         val entry = results[index]
                         if (entry != null) {
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val shape =
+                                rememberInteractionAnimatedShape(
+                                    shapes =
+                                        IpAddressCardDefaults.interactionShapes(
+                                            index,
+                                            results.itemCount,
+                                        ),
+                                    interactionSource = interactionSource,
+                                )
+
                             IpAddressCard(
                                 entry = entry,
-                                shape = IpAddressCardDefaults.itemShape(index, results.itemCount),
+                                onClick = { onCopyAddress(entry.address) },
+                                interactionSource = interactionSource,
+                                shape = shape,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                             if (index != results.itemCount - 1) Spacer(Modifier.height(2.dp))
@@ -475,6 +492,7 @@ private fun HomeSearchContentPreview() {
             onSearchFilter = { searchFilter = it },
             onFill = {},
             onSearch = {},
+            onCopyAddress = {},
         )
     }
 }
