@@ -11,6 +11,7 @@ dependencies:
   - $kotlin.serialization.json
   - $libs.androidx.room.runtime
   - $libs.insert.koin.core
+  - $libs.jetbrains.navigation3.ui
   - $libs.kotlinx.coroutines
   - $libs.kotlinx.datetime
 

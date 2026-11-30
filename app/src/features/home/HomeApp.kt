@@ -1,6 +1,9 @@
 package com.maksimowiczm.findmyip.features.home
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -9,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -140,31 +144,35 @@ private fun HomeApp(
                 when (key) {
                     Main ->
                         NavEntry(key) {
-                            HomeMainContent(
-                                uiState = uiState,
-                                onRefresh = onRefresh,
-                                onCopyAddress = onCopyAddress,
-                                contentPadding =
-                                    contentPadding.add(horizontal = 16.dp, vertical = 8.dp),
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            Surface {
+                                HomeMainContent(
+                                    uiState = uiState,
+                                    onRefresh = onRefresh,
+                                    onCopyAddress = onCopyAddress,
+                                    contentPadding =
+                                        contentPadding.add(horizontal = 16.dp, vertical = 8.dp),
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
 
                     Search ->
                         NavEntry(key) {
-                            HomeSearchContent(
-                                uiState = uiState,
-                                searchResults = searchResults,
-                                contentPadding = contentPadding.add(bottom = 8.dp),
-                                onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
-                                onSearch = {
-                                    textFieldState.setTextAndPlaceCursorAtEnd(it)
-                                    onSearch(it)
-                                },
-                                onSearchFilter = onSearchFilter,
-                                onCopyAddress = onCopyAddress,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            Surface {
+                                HomeSearchContent(
+                                    uiState = uiState,
+                                    searchResults = searchResults,
+                                    contentPadding = contentPadding.add(bottom = 8.dp),
+                                    onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                                    onSearch = {
+                                        textFieldState.setTextAndPlaceCursorAtEnd(it)
+                                        onSearch(it)
+                                    },
+                                    onSearchFilter = onSearchFilter,
+                                    onCopyAddress = onCopyAddress,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
                 }
             }
@@ -203,6 +211,9 @@ private fun HomeApp(
         NavDisplay(
             sceneState = sceneState,
             navigationEventState = navigationEventState,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            popTransitionSpec = { fadeIn() togetherWith fadeOut() },
+            predictivePopTransitionSpec = { fadeIn() togetherWith fadeOut() }
         )
     }
     HomeAppModalWideNavigationRail(

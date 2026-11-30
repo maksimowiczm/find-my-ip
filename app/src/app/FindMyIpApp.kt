@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.maksimowiczm.core.compose.navigation.rememberPredictiveBackRoundedCornersDecorator
 import com.maksimowiczm.core.compose.utility.DateFormatter
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Home
@@ -44,6 +45,7 @@ fun FindMyIpApp(
                     listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
+                        rememberPredictiveBackRoundedCornersDecorator(),
                     ),
                 entryProvider =
                     entryProvider {
