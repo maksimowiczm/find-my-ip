@@ -21,6 +21,8 @@ dependencies@android:
   - $libs.androidx.appcompat
 
 settings:
+  android:
+    minSdk: 26
   compose:
     enabled: true
   kotlin:

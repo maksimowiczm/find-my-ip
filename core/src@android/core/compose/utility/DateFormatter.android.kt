@@ -46,14 +46,6 @@ actual class DateFormatterImpl(private val context: Context) : DateFormatter {
 
 val Context.defaultLocale: Locale
     get() {
-        val compat = AppCompatDelegate.getApplicationLocales()
-        if (!compat.isEmpty) {
-            for (i in 0 until compat.size()) {
-                val locale = compat.get(i) ?: continue
-                return locale
-            }
-        }
-
         val config = resources.configuration.locales
         if (!config.isEmpty) {
             for (i in 0 until config.size()) {
