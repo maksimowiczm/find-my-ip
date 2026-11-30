@@ -154,79 +154,6 @@ internal fun HomeSearchContent(
         ) {
             item {
                 var expanded by rememberSaveable { mutableStateOf(false) }
-                FilterChip(
-                    selected = uiState.searchFilter.connectionTypes.isNotEmpty(),
-                    onClick = { expanded = !expanded },
-                    label = {
-                        val text =
-                            if (uiState.searchFilter.connectionTypes.isEmpty()) "Connection type"
-                            else
-                                buildString {
-                                    append(
-                                        uiState.searchFilter.connectionTypes
-                                            .first()
-                                            .stringResource(),
-                                    )
-                                    if (uiState.searchFilter.connectionTypes.size > 1)
-                                        append("+${uiState.searchFilter.connectionTypes.size - 1}")
-                                }
-                        Text(text)
-                        DropdownMenuPopup(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                        ) {
-                            DropdownMenuGroup(
-                                shapes = MenuDefaults.groupShape(0, ConnectionType.entries.size),
-                            ) {
-                                ConnectionType.entries.forEachIndexed { i, entry ->
-                                    val checked =
-                                        uiState.searchFilter.connectionTypes.contains(entry)
-
-                                    DropdownMenuItem(
-                                        checked = checked,
-                                        onCheckedChange = {
-                                            onSearchFilter(
-                                                uiState.searchFilter.copy(
-                                                    connectionTypes =
-                                                        if (checked)
-                                                            uiState.searchFilter.connectionTypes -
-                                                                entry
-                                                        else
-                                                            uiState.searchFilter.connectionTypes +
-                                                                entry,
-                                                ),
-                                            )
-                                        },
-                                        text = { Text(entry.stringResource()) },
-                                        shapes =
-                                            MenuDefaults.itemShape(i, ConnectionType.entries.size),
-                                        checkedLeadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Check,
-                                                contentDescription = null,
-                                            )
-                                        },
-                                    )
-                                    if (i != ConnectionType.entries.lastIndex)
-                                        Spacer(Modifier.height(2.dp))
-                                }
-                            }
-                        }
-                    },
-                    trailingIcon = {
-                        Icon(
-                            Icons.Outlined.ArrowDropDown,
-                            contentDescription = "Choose connection type",
-                        )
-                    },
-                    colors =
-                        FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                )
-            }
-            item {
-                var expanded by rememberSaveable { mutableStateOf(false) }
                 val dateFormatter = LocalDateFormatter.current
                 val dateRange = uiState.searchFilter.dateRange
                 val now = remember {
@@ -306,6 +233,154 @@ internal fun HomeSearchContent(
                         Icon(
                             Icons.Outlined.ArrowDropDown,
                             contentDescription = "Choose date range",
+                        )
+                    },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                )
+            }
+            item {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                FilterChip(
+                    selected = uiState.searchFilter.connectionTypes.isNotEmpty(),
+                    onClick = { expanded = !expanded },
+                    label = {
+                        val text =
+                            if (uiState.searchFilter.connectionTypes.isEmpty()) "Connection type"
+                            else
+                                buildString {
+                                    append(
+                                        uiState.searchFilter.connectionTypes
+                                            .first()
+                                            .stringResource(),
+                                    )
+                                    if (uiState.searchFilter.connectionTypes.size > 1)
+                                        append("+${uiState.searchFilter.connectionTypes.size - 1}")
+                                }
+                        Text(text)
+                        DropdownMenuPopup(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                        ) {
+                            DropdownMenuGroup(
+                                shapes = MenuDefaults.groupShape(0, ConnectionType.entries.size),
+                            ) {
+                                ConnectionType.entries.forEachIndexed { i, entry ->
+                                    val checked =
+                                        uiState.searchFilter.connectionTypes.contains(entry)
+
+                                    DropdownMenuItem(
+                                        checked = checked,
+                                        onCheckedChange = {
+                                            onSearchFilter(
+                                                uiState.searchFilter.copy(
+                                                    connectionTypes =
+                                                        if (checked)
+                                                            uiState.searchFilter.connectionTypes -
+                                                                entry
+                                                        else
+                                                            uiState.searchFilter.connectionTypes +
+                                                                entry,
+                                                ),
+                                            )
+                                        },
+                                        text = { Text(entry.stringResource()) },
+                                        shapes =
+                                            MenuDefaults.itemShape(i, ConnectionType.entries.size),
+                                        checkedLeadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Check,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                    )
+                                    if (i != ConnectionType.entries.lastIndex)
+                                        Spacer(Modifier.height(2.dp))
+                                }
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Outlined.ArrowDropDown,
+                            contentDescription = "Choose connection type",
+                        )
+                    },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                )
+            }
+            item {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                val selectedIds =
+                    remember(uiState.searchFilter.providerIds) { uiState.searchFilter.providerIds }
+                val providers =
+                    remember(uiState.providers, selectedIds) {
+                        uiState.providers +
+                            (selectedIds - uiState.providers.map { it.id }.toSet()).map {
+                                ProviderOption(it, it.value.toString())
+                            }
+                    }
+
+                FilterChip(
+                    selected = selectedIds.isNotEmpty(),
+                    onClick = { expanded = !expanded },
+                    label = {
+                        val firstSelectedId = selectedIds.firstOrNull()
+                        val selectedProvider = providers.firstOrNull { it.id == firstSelectedId }
+                        Text(
+                            if (selectedProvider == null) "Provider"
+                            else
+                                buildString {
+                                    append(selectedProvider.name)
+                                    if (selectedIds.size > 1) append("+${selectedIds.size - 1}")
+                                },
+                        )
+                        DropdownMenuPopup(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                        ) {
+                            if (providers.isNotEmpty()) {
+                                DropdownMenuGroup(
+                                    shapes = MenuDefaults.groupShape(0, providers.size),
+                                ) {
+                                    providers.forEachIndexed { index, provider ->
+                                        val checked = provider.id in selectedIds
+                                        DropdownMenuItem(
+                                            checked = checked,
+                                            onCheckedChange = {
+                                                onSearchFilter(
+                                                    uiState.searchFilter.copy(
+                                                        providerIds =
+                                                            if (checked) selectedIds - provider.id
+                                                            else selectedIds + provider.id,
+                                                    ),
+                                                )
+                                            },
+                                            text = { Text(provider.name) },
+                                            shapes = MenuDefaults.itemShape(index, providers.size),
+                                            checkedLeadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Check,
+                                                    contentDescription = null,
+                                                )
+                                            },
+                                        )
+                                        if (index != providers.lastIndex)
+                                            Spacer(Modifier.height(2.dp))
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Outlined.ArrowDropDown,
+                            contentDescription = "Choose provider",
                         )
                     },
                     colors =
@@ -467,14 +542,7 @@ private fun SupportedQueriesCard(
 @Preview
 @Composable
 private fun HomeSearchContentPreview() {
-    var searchFilter by remember {
-        mutableStateOf(
-            SearchFilter(
-                connectionTypes = emptySet(),
-                dateRange = null,
-            ),
-        )
-    }
+    var searchFilter by remember { mutableStateOf(SearchFilter()) }
 
     FindMyIpTheme {
         HomeSearchContent(
@@ -483,6 +551,7 @@ private fun HomeSearchContentPreview() {
                     current = emptyList(),
                     recent = emptyList(),
                     searchHistory = listOf("192.168.1.*", "192.168.1.0/24"),
+                    providers = emptyList(),
                     searchFilter = searchFilter,
                     isRefreshing = false,
                     isSearchActive = false,

@@ -70,6 +70,7 @@ internal class HomeViewModel(
                     query = query,
                     connectionTypes =
                         filter.connectionTypes.ifEmpty { ConnectionType.entries.toSet() },
+                    providerIds = filter.providerIds,
                     start = range?.start?.atStartOfDayIn(timeZone),
                     endExclusive = range?.end?.plus(DatePeriod(days = 1))?.atStartOfDayIn(timeZone),
                 )
@@ -107,11 +108,13 @@ internal class HomeViewModel(
                     current = current.values.toList(),
                     recent = recent.map { it.toIpAddressEntry(providerNames[it.providerId]) },
                     searchHistory = searchHistory.history.map { it.query },
+                    providers = providerNames.map { [id, name] -> ProviderOption(id, name) },
                     isRefreshing = isRefreshing,
                     searchFilter = filter,
                     isSearchActive =
                         query != SearchQuery.Blank ||
                             filter.connectionTypes.isNotEmpty() ||
+                            filter.providerIds.isNotEmpty() ||
                             filter.dateRange != null,
                 )
             }
@@ -123,8 +126,9 @@ internal class HomeViewModel(
                         current = emptyList(),
                         recent = emptyList(),
                         searchHistory = emptyList(),
+                        providers = emptyList(),
                         isRefreshing = false,
-                        searchFilter = SearchFilter(connectionTypes = emptySet(), dateRange = null),
+                        searchFilter = SearchFilter(),
                         isSearchActive = false,
                     ),
             )

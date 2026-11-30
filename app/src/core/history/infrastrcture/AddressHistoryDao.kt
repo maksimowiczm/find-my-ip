@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.room3.*
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,6 +31,7 @@ interface AddressHistoryDao {
         SELECT *
         FROM AddressHistory
         WHERE connectionType IN (:connectionTypes)
+          AND (:filterByProvider = 0 OR providerId IN (:providerIds))
           AND (:startEpochMs IS NULL OR timestampEpochMs >= :startEpochMs)
           AND (:endExclusiveEpochMs IS NULL OR timestampEpochMs < :endExclusiveEpochMs)
           AND (:exactAddress IS NULL OR canonicalAddress = :exactAddress)
@@ -39,6 +41,8 @@ interface AddressHistoryDao {
     )
     fun search(
         connectionTypes: List<ConnectionType>,
+        filterByProvider: Boolean,
+        providerIds: List<Uuid>,
         startEpochMs: Long?,
         endExclusiveEpochMs: Long?,
         exactAddress: String?,

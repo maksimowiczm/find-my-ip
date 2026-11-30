@@ -203,10 +203,20 @@ private fun HomeApp(
     }
     HomeAppModalWideNavigationRail(
         railState = railState,
+        providers = uiState.providers,
         onConnectionTypeClick = { connectionType ->
             onSearchFilter(
                 uiState.searchFilter.copy(
                     connectionTypes = setOf(connectionType),
+                ),
+            )
+            if (!isSearch) backStack.add(Search)
+            scope.launch { railState.collapse() }
+        },
+        onProviderClick = { providerId ->
+            onSearchFilter(
+                uiState.searchFilter.copy(
+                    providerIds = setOf(providerId),
                 ),
             )
             if (!isSearch) backStack.add(Search)

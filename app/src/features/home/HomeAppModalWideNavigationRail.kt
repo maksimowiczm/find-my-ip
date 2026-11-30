@@ -19,16 +19,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.maksimowiczm.core.compose.icons.Icons
+import com.maksimowiczm.core.compose.icons.outlined.Folder
 import com.maksimowiczm.core.compose.icons.outlined.MenuOpen
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeAppModalWideNavigationRail(
     railState: WideNavigationRailState,
+    providers: List<ProviderOption>,
     onConnectionTypeClick: (ConnectionType) -> Unit,
+    onProviderClick: (ProviderId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -81,6 +85,23 @@ internal fun HomeAppModalWideNavigationRail(
                     label = { Text(entry.stringResource()) },
                     railExpanded = railState.targetValue == WideNavigationRailValue.Expanded,
                 )
+            }
+            if (providers.isNotEmpty()) {
+                Text(
+                    text = "Provider",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 36.dp, top = 8.dp),
+                )
+                providers.forEach { provider ->
+                    WideNavigationRailItem(
+                        selected = false,
+                        onClick = { onProviderClick(provider.id) },
+                        icon = { Icon(Icons.Outlined.Folder, contentDescription = null) },
+                        label = { Text(provider.name) },
+                        railExpanded = railState.targetValue == WideNavigationRailValue.Expanded,
+                    )
+                }
             }
         }
     }

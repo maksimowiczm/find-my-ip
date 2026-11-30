@@ -3,6 +3,7 @@ package com.maksimowiczm.findmyip.features.home
 import androidx.compose.runtime.*
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -11,9 +12,16 @@ internal data class HomeUiState(
     val current: List<IpAddressEntry>,
     val recent: List<IpAddressEntry>,
     val searchHistory: List<String>,
+    val providers: List<ProviderOption>,
     val searchFilter: SearchFilter,
     val isRefreshing: Boolean,
     val isSearchActive: Boolean,
+)
+
+@Immutable
+internal data class ProviderOption(
+    val id: ProviderId,
+    val name: String,
 )
 
 @Immutable
@@ -25,13 +33,14 @@ internal data class IpAddressEntry(
 )
 
 @Immutable
-data class SearchFilter(
-    val connectionTypes: Set<ConnectionType>,
-    val dateRange: DateRange?,
+internal data class SearchFilter(
+    val connectionTypes: Set<ConnectionType> = emptySet(),
+    val dateRange: DateRange? = null,
+    val providerIds: Set<ProviderId> = emptySet(),
 )
 
 @Immutable
-data class DateRange(
+internal data class DateRange(
     val start: LocalDate,
     val end: LocalDate,
 )

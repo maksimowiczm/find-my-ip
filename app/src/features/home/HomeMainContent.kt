@@ -210,11 +210,8 @@ private fun HomeMainContentPreview() {
                             ),
                         ),
                     searchHistory = listOf("192.168.1.1", "10.0.0.1", "localhost"),
-                    searchFilter =
-                        SearchFilter(
-                            connectionTypes = emptySet(),
-                            dateRange = null,
-                        ),
+                    providers = emptyList(),
+                    searchFilter = SearchFilter(),
                     isRefreshing = true,
                     isSearchActive = false,
                 ),
@@ -236,11 +233,8 @@ private fun HomeMainContentEmptyPreview() {
                     current = emptyList(),
                     recent = emptyList(),
                     searchHistory = emptyList(),
-                    searchFilter =
-                        SearchFilter(
-                            connectionTypes = emptySet(),
-                            dateRange = null,
-                        ),
+                    providers = emptyList(),
+                    searchFilter = SearchFilter(),
                     isRefreshing = false,
                     isSearchActive = false,
                 ),
