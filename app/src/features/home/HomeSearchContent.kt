@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.maksimowiczm.core.compose.extensions.bottom
 import com.maksimowiczm.core.compose.extensions.horizontal
 import com.maksimowiczm.core.compose.extensions.plus
@@ -428,7 +429,10 @@ internal fun HomeSearchContent(
                         ),
             ) {
                 if (uiState.isSearchActive) {
-                    items(results.itemCount) { index ->
+                    items(
+                        count = results.itemCount,
+                        key = results.itemKey { it.uniqueId },
+                    ) { index ->
                         val entry = results[index]
                         if (entry != null) {
                             val interactionSource = remember { MutableInteractionSource() }
@@ -447,7 +451,7 @@ internal fun HomeSearchContent(
                                 onClick = { onCopyAddress(entry.address) },
                                 interactionSource = interactionSource,
                                 shape = shape,
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
                             )
                             if (index != results.itemCount - 1) Spacer(Modifier.height(2.dp))
                         }

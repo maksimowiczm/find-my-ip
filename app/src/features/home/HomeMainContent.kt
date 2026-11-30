@@ -98,6 +98,7 @@ internal fun HomeMainContent(
                     }
                     itemsIndexed(
                         items = uiState.current,
+                        key = { _, entry -> entry.uniqueId },
                     ) { index, entry ->
                         val interactionSource = remember { MutableInteractionSource() }
                         val shape =
@@ -116,6 +117,7 @@ internal fun HomeMainContent(
                             interactionSource = interactionSource,
                             colors = IpAddressCardDefaults.currentCardColors(),
                             shape = shape,
+                            modifier = Modifier.animateItem(),
                         )
 
                         if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
@@ -137,6 +139,7 @@ internal fun HomeMainContent(
                     }
                     itemsIndexed(
                         items = uiState.recent,
+                        key = { _, entry -> entry.uniqueId },
                     ) { index, entry ->
                         val interactionSource = remember { MutableInteractionSource() }
                         val shape =
@@ -155,6 +158,7 @@ internal fun HomeMainContent(
                             interactionSource = interactionSource,
                             colors = IpAddressCardDefaults.colors(),
                             shape = shape,
+                            modifier = Modifier.animateItem(),
                         )
 
                         if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
@@ -174,6 +178,7 @@ private fun HomeMainContentPreview() {
                     current =
                         listOf(
                             IpAddressEntry(
+                                uniqueId = "1",
                                 timestamp =
                                     Instant.fromEpochSeconds(1700000001)
                                         .toLocalDateTime(TimeZone.currentSystemDefault()),
@@ -185,6 +190,7 @@ private fun HomeMainContentPreview() {
                                 provider = "ipify IPv4",
                             ),
                             IpAddressEntry(
+                                uniqueId = "2",
                                 timestamp =
                                     Instant.fromEpochSeconds(1700000362)
                                         .toLocalDateTime(TimeZone.currentSystemDefault()),
@@ -199,6 +205,7 @@ private fun HomeMainContentPreview() {
                     recent =
                         listOf(
                             IpAddressEntry(
+                                uniqueId = "3",
                                 timestamp =
                                     Instant.fromEpochSeconds(1700000723)
                                         .toLocalDateTime(TimeZone.currentSystemDefault()),

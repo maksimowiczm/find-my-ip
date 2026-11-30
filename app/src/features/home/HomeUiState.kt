@@ -26,6 +26,7 @@ internal data class ProviderOption(
 
 @Immutable
 internal data class IpAddressEntry(
+    val uniqueId: String,
     val provider: String?,
     val timestamp: LocalDateTime,
     val address: IpAddress,

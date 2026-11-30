@@ -178,6 +178,7 @@ internal class HomeViewModel(
                                     is GetProviderIpAddressUseCase.Result.Success ->
                                         provider.id to
                                             IpAddressEntry(
+                                                uniqueId = provider.id.value.toString(),
                                                 provider = result.providerName,
                                                 timestamp =
                                                     result.timestamp.toLocalDateTime(
@@ -203,6 +204,7 @@ internal class HomeViewModel(
 
     private fun AddressHistory.toIpAddressEntry(providerName: String?): IpAddressEntry =
         IpAddressEntry(
+            uniqueId = id.uuid.toString(),
             timestamp = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()),
             address = address,
             connectionType = connectionType,
