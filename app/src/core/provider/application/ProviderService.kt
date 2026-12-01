@@ -28,6 +28,16 @@ class ProviderService(
         )
 
     suspend fun handle(id: ProviderId, command: ProviderCommand) {
+        require(
+            when (command) {
+                is ProviderCommand.Create -> command.id == id
+                is ProviderCommand.Seed -> command.id == id
+                ProviderCommand.Delete,
+                is ProviderCommand.Update -> true
+            },
+        ) {
+            "Provider ID must match the stream ID"
+        }
         val _ = commandHandler(stream(id), command)
     }
 

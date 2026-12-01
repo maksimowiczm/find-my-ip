@@ -1,5 +1,11 @@
 package com.maksimowiczm.findmyip.core.common.domain
 
+fun String.toIpAddress(): IpAddress {
+    val text = trim()
+    return if (text.contains(':')) text.toV6Address()
+    else if (text.contains('.')) text.toV4Address() else error("Invalid IP address format: $text")
+}
+
 fun String.toV4Address(): IpAddress.V4 =
     requireNotNull(toV4AddressOrNull()) { "Invalid IPv4 address" }
 

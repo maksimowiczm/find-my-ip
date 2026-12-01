@@ -2,6 +2,7 @@ package com.maksimowiczm.findmyip.core.provider.domain
 
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.functional.Decider
+import com.maksimowiczm.findmyip.core.common.domain.JsonPath
 import kotlin.jvm.JvmInline
 import kotlin.uuid.Uuid
 import kotlinx.serialization.Serializable
@@ -21,6 +22,9 @@ sealed interface ProviderStrategy {
     val url: String
 
     @Serializable data class PlainText(override val url: String) : ProviderStrategy
+
+    @Serializable
+    data class Json(override val url: String, val jsonPath: JsonPath) : ProviderStrategy
 }
 
 sealed interface ProviderCommand {
@@ -31,6 +35,7 @@ sealed interface ProviderCommand {
     ) : ProviderCommand
 
     data class Create(
+        val id: ProviderId,
         val name: String,
         val strategy: ProviderStrategy,
     ) : ProviderCommand
@@ -93,7 +98,7 @@ fun Provider?.decide(command: ProviderCommand): List<ProviderEvent> =
             require(this == null) { "Cannot create a provider that already exists" }
             listOf(
                 ProviderCreatedEvent(
-                    id = ProviderId(),
+                    id = command.id,
                     name = command.name,
                     strategy = command.strategy,
                     isActive = true,

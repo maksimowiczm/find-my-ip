@@ -5,6 +5,7 @@ import com.maksimowiczm.findmyip.core.provider.application.DefaultProviderSeeder
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.application.ProviderService
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderStrategyExecutor
+import com.maksimowiczm.findmyip.core.provider.infrastrcture.JsonStrategyExecutor
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.PlainTextStrategyExecutor
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.ProviderReadModelSynchronizer
 import com.maksimowiczm.findmyip.core.provider.infrastrcture.StrategyOrchestrator
@@ -23,5 +24,6 @@ internal fun Module.provider() {
 
     single<HttpClient> { HttpClient() }
     factory<PlainTextStrategyExecutor>()
+    factory<JsonStrategyExecutor>()
     factory<StrategyOrchestrator>().bind<ProviderStrategyExecutor>()
 }
