@@ -55,11 +55,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeScreen(onSettings: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel: HomeViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    HomeApp(
+    HomeScreen(
         uiState = uiState,
         searchResults = viewModel.searchResults,
         onSettings = onSettings,
@@ -71,7 +71,7 @@ internal fun HomeApp(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HomeApp(
+private fun HomeScreen(
     uiState: HomeUiState,
     searchResults: Flow<PagingData<IpAddressEntry>>,
     onSettings: () -> Unit,
@@ -213,7 +213,7 @@ private fun HomeApp(
             navigationEventState = navigationEventState,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             popTransitionSpec = { fadeIn() togetherWith fadeOut() },
-            predictivePopTransitionSpec = { fadeIn() togetherWith fadeOut() }
+            predictivePopTransitionSpec = { fadeIn() togetherWith fadeOut() },
         )
     }
     HomeAppModalWideNavigationRail(

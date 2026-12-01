@@ -17,9 +17,9 @@ import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Settings
 import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.config.LocalFindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
-import com.maksimowiczm.findmyip.features.home.HomeApp
-import com.maksimowiczm.findmyip.features.provider.ProviderApp
-import com.maksimowiczm.findmyip.features.settings.SettingsApp
+import com.maksimowiczm.findmyip.features.home.HomeScreen
+import com.maksimowiczm.findmyip.features.provider.ProviderScreen
+import com.maksimowiczm.findmyip.features.settings.SettingsScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -50,12 +50,12 @@ fun FindMyIpApp(
                 entryProvider =
                     entryProvider {
                         entry<Home> {
-                            HomeApp(
+                            HomeScreen(
                                 onSettings = { backStack.add(Settings) },
                             )
                         }
                         entry<Settings> {
-                            SettingsApp(
+                            SettingsScreen(
                                 onBack = {
                                     if (backStack.lastOrNull() is Settings)
                                         backStack.removeLastOrNull()
@@ -66,7 +66,7 @@ fun FindMyIpApp(
                             )
                         }
                         entry<Provider> {
-                            ProviderApp(
+                            ProviderScreen(
                                 onBack = {
                                     if (backStack.lastOrNull() is Provider)
                                         backStack.removeLastOrNull()

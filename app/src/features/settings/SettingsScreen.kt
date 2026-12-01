@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SettingsApp(
+fun SettingsScreen(
     onBack: () -> Unit,
     onProvider: () -> Unit,
     modifier: Modifier = Modifier,
@@ -214,10 +214,10 @@ fun SettingsApp(
 
 @Preview
 @Composable
-private fun SettingsAppPreview() {
+private fun SettingsScreenPreview() {
     FindMyIpTheme {
         CompositionLocalProvider(LocalFindMyIpConfig provides FindMyIpConfig()) {
-            SettingsApp(onBack = {}, onProvider = {})
+            SettingsScreen(onBack = {}, onProvider = {})
         }
     }
 }

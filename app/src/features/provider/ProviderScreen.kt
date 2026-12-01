@@ -31,14 +31,14 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ProviderApp(
+fun ProviderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ProviderViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    ProviderApp(
+    ProviderScreen(
         uiState = uiState,
         onBack = onBack,
         onToggleProvider = viewModel::toggleProvider,
@@ -48,7 +48,7 @@ fun ProviderApp(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ProviderApp(
+internal fun ProviderScreen(
     uiState: ProviderUiState,
     onBack: () -> Unit,
     onToggleProvider: (ProviderId, Boolean) -> Unit,
@@ -117,9 +117,9 @@ internal fun ProviderApp(
 
 @Preview
 @Composable
-private fun ProviderAppPreview() {
+private fun ProviderScreenPreview() {
     FindMyIpTheme {
-        ProviderApp(
+        ProviderScreen(
             uiState =
                 ProviderUiState(
                     providers =
