@@ -12,6 +12,7 @@ dependencies:
   - $libs.androidx.room.runtime
   - $libs.insert.koin.core
   - $libs.jetbrains.navigation3.ui
+  - $libs.konform
   - $libs.kotlinx.coroutines
   - $libs.kotlinx.datetime
 

@@ -11,14 +11,16 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.core.compose.navigation.rememberPredictiveBackRoundedCornersDecorator
 import com.maksimowiczm.core.compose.utility.DateFormatter
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
+import com.maksimowiczm.findmyip.app.FindMyIpNavKey.AddProvider
 import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Home
-import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Provider
+import com.maksimowiczm.findmyip.app.FindMyIpNavKey.ProviderList
 import com.maksimowiczm.findmyip.app.FindMyIpNavKey.Settings
 import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.config.LocalFindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.features.home.HomeScreen
-import com.maksimowiczm.findmyip.features.provider.ProviderScreen
+import com.maksimowiczm.findmyip.features.provider.add.AddProviderScreen
+import com.maksimowiczm.findmyip.features.provider.list.ProviderListScreen
 import com.maksimowiczm.findmyip.features.settings.SettingsScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -61,14 +63,29 @@ fun FindMyIpApp(
                                         backStack.removeLastOrNull()
                                 },
                                 onProvider = {
-                                    backStack.add(Provider)
+                                    backStack.add(ProviderList)
                                 },
                             )
                         }
-                        entry<Provider> {
-                            ProviderScreen(
+                        entry<ProviderList> {
+                            ProviderListScreen(
                                 onBack = {
-                                    if (backStack.lastOrNull() is Provider)
+                                    if (backStack.lastOrNull() is ProviderList)
+                                        backStack.removeLastOrNull()
+                                },
+                                onAddProvider = {
+                                    backStack.add(AddProvider)
+                                },
+                            )
+                        }
+                        entry<AddProvider> {
+                            AddProviderScreen(
+                                onBack = {
+                                    if (backStack.lastOrNull() is AddProvider)
+                                        backStack.removeLastOrNull()
+                                },
+                                onAdd = {
+                                    if (backStack.lastOrNull() is AddProvider)
                                         backStack.removeLastOrNull()
                                 },
                             )
@@ -85,7 +102,9 @@ private sealed interface FindMyIpNavKey : NavKey {
 
     @Serializable data object Settings : FindMyIpNavKey
 
-    @Serializable data object Provider : FindMyIpNavKey
+    @Serializable data object ProviderList : FindMyIpNavKey
+
+    @Serializable data object AddProvider : FindMyIpNavKey
 
     companion object {
         @OptIn(ExperimentalSerializationApi::class)

@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.features.provider
+package com.maksimowiczm.findmyip.features.provider.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,33 +14,27 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-internal class ProviderViewModel(
+internal class ProviderListViewModel(
     providerReadModel: ProviderReadModel,
     private val providerService: ProviderService,
 ) : ViewModel() {
-    val uiState: StateFlow<ProviderUiState> =
+    val uiState: StateFlow<List<ProviderItemUiState>> =
         providerReadModel
             .observeAll()
             .map {
-                ProviderUiState(
-                    providers =
-                        it.map { provider ->
-                            ProviderItemUiState(
-                                id = provider.id,
-                                title = provider.name,
-                                url = provider.strategy.url,
-                                isSelected = provider.isActive,
-                            )
-                        },
-                )
+                it.map { provider ->
+                    ProviderItemUiState(
+                        id = provider.id,
+                        title = provider.name,
+                        url = provider.strategy.url,
+                        isActive = provider.isActive,
+                    )
+                }
             }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5.seconds),
-                initialValue =
-                    ProviderUiState(
-                        providers = emptyList(),
-                    ),
+                initialValue = emptyList(),
             )
 
     fun toggleProvider(id: ProviderId, newState: Boolean) {
@@ -52,6 +46,15 @@ internal class ProviderViewModel(
                     strategy = null,
                     isActive = newState,
                 ),
+            )
+        }
+    }
+
+    fun deleteProvider(id: ProviderId) {
+        viewModelScope.launch {
+            providerService.handle(
+                id = id,
+                command = ProviderCommand.Delete,
             )
         }
     }

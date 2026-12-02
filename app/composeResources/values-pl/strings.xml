@@ -3,6 +3,7 @@
     <string name="headline_find_my_ip">Find My IP</string>
     <string name="headline_settings">Ustawienia</string>
     <string name="headline_provider">Dostawca</string>
+    <string name="headline_add_provider">Dodaj dostawcę</string>
     <string name="headline_current">Aktualny</string>
     <string name="headline_recent">Ostatnie</string>
     <string name="headline_date">Data</string>
@@ -12,6 +13,10 @@
     <string name="headline_sponsor">Sponsor</string>
     <string name="headline_privacy_policy">Polityka prywatności</string>
     <string name="headline_source_code">Kod źródłowy</string>
+    <string name="headline_name">Nazwa</string>
+    <string name="headline_parse_strategy">Strategia parsowania</string>
+    <string name="headline_url">URL</string>
+    <string name="headline_jq_expression">Wyrażenie jq</string>
 
     <string name="action_confirm">Potwierdź</string>
     <string name="action_cancel">Anuluj</string>
@@ -25,8 +30,13 @@
     <string name="action_choose_connection_type">Wybierz typ połączenia</string>
     <string name="action_choose_provider">Wybierz dostawcę</string>
     <string name="action_fill_search_query">Wprowadź zapytanie</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_add_custom_provider">Dodaj niestandardowego dostawcę</string>
+
+    <string name="question_delete_provider">Usunąć dostawcę?</string>
 
     <string name="message_ip_address_copied">Skopiowano adres IP</string>
+    <string name="message_delete_provider_description">Dostawca zostanie trwale usunięty. Wszystkie jego wpisy pozostaną w bazie danych</string>
     <string name="message_no_ip_addresses_found">Nie znaleziono adresów IP</string>
     <string name="message_search_hint">Szukaj</string>
 
@@ -37,4 +47,6 @@
     <string name="option_today">Dzisiaj</string>
     <string name="option_yesterday">Wczoraj</string>
     <string name="option_custom_range">Niestandardowy zakres</string>
+    <string name="option_strategy_text">Tekst</string>
+    <string name="option_strategy_json">JSON</string>
 </resources>
