@@ -112,14 +112,24 @@ internal fun HomeMainContent(
                                 interactionSource = interactionSource,
                             )
 
-                        IpAddressCard(
-                            entry = entry,
-                            onClick = { onCopyAddress(entry.address) },
-                            interactionSource = interactionSource,
-                            colors = IpAddressCardDefaults.currentCardColors(),
-                            shape = shape,
-                            modifier = Modifier.animateItem(),
-                        )
+                        when (entry) {
+                            is CurrentIpAddressEntry.Error ->
+                                CurrentIpAddressErrorCard(
+                                    entry = entry,
+                                    interactionSource = interactionSource,
+                                    modifier = Modifier.animateItem(),
+                                    shape = shape,
+                                )
+
+                            is CurrentIpAddressEntry.Success ->
+                                CurrentIpAddressCard(
+                                    entry = entry,
+                                    onClick = { onCopyAddress(entry.address) },
+                                    interactionSource = interactionSource,
+                                    modifier = Modifier.animateItem(),
+                                    shape = shape,
+                                )
+                        }
 
                         if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
                     }
@@ -157,9 +167,9 @@ internal fun HomeMainContent(
                             entry = entry,
                             onClick = { onCopyAddress(entry.address) },
                             interactionSource = interactionSource,
+                            modifier = Modifier.animateItem(),
                             colors = IpAddressCardDefaults.colors(),
                             shape = shape,
-                            modifier = Modifier.animateItem(),
                         )
 
                         if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
@@ -178,7 +188,7 @@ private fun HomeMainContentPreview() {
                 HomeUiState(
                     current =
                         listOf(
-                            IpAddressEntry(
+                            CurrentIpAddressEntry.Success(
                                 uniqueId = "1",
                                 timestamp =
                                     Instant.fromEpochSeconds(1700000001)
@@ -190,7 +200,7 @@ private fun HomeMainContentPreview() {
                                 transports = setOf(Transport.Wifi),
                                 provider = "ipify IPv4",
                             ),
-                            IpAddressEntry(
+                            CurrentIpAddressEntry.Success(
                                 uniqueId = "2",
                                 timestamp =
                                     Instant.fromEpochSeconds(1700000362)
@@ -223,6 +233,42 @@ private fun HomeMainContentPreview() {
                     providers = emptyList(),
                     searchFilter = SearchFilter(),
                     isRefreshing = true,
+                    isSearchActive = false,
+                ),
+            onRefresh = {},
+            onCopyAddress = {},
+            contentPadding = PaddingValues(16.dp),
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HomeMainContentErrorPreview() {
+    FindMyIpTheme {
+        HomeMainContent(
+            uiState =
+                HomeUiState(
+                    current =
+                        listOf(
+                            CurrentIpAddressEntry.Error(
+                                uniqueId = "1",
+                                provider = "ipify IPv4",
+                                stackTrace = "java.net.UnknownHostException: api.ipify.org",
+                            ),
+                            CurrentIpAddressEntry.Error(
+                                uniqueId = "2",
+                                provider = "ipify IPv4",
+                                stackTrace =
+                                    "java.net.UnknownHostException: api.ipify.org\n\tat java.net.InetAddress.getAllByName(InetAddress.java:123)",
+                            ),
+                        ),
+                    recent = emptyList(),
+                    searchHistory = emptyList(),
+                    providers = emptyList(),
+                    searchFilter = SearchFilter(),
+                    isRefreshing = false,
                     isSearchActive = false,
                 ),
             onRefresh = {},

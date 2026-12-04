@@ -24,7 +24,7 @@ class GetProviderIpAddressUseCase(
     sealed interface Result {
         data object ProviderNotFound : Result
 
-        data class ProviderStrategyError(val e: Throwable) : Result
+        data class ProviderStrategyError(val throwable: Throwable) : Result
 
         data class Success(
             val providerName: String,
@@ -45,7 +45,7 @@ class GetProviderIpAddressUseCase(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                return Result.ProviderStrategyError(e)
+                return Result.ProviderStrategyError(throwable = e)
             }
 
         val id = ConnectionRecordId()

@@ -15,6 +15,7 @@ import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import kotlinx.coroutines.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,6 +44,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
 
 internal class HomeViewModel(
     private val providerReadModel: ProviderReadModel,
@@ -52,8 +54,12 @@ internal class HomeViewModel(
     private val searchQueryParser: SearchQueryParser,
     private val searchHistoryService: SearchHistoryService,
 ) : ViewModel() {
+    private companion object {
+        private val TIMEOUT: Duration = 60.seconds
+    }
+
     private val isRefreshing = MutableStateFlow(false)
-    private val current = MutableStateFlow<Map<ProviderId, IpAddressEntry>>(emptyMap())
+    private val current = MutableStateFlow<Map<ProviderId, CurrentIpAddressEntry>>(emptyMap())
     private val searchFilter =
         MutableStateFlow(SearchFilter(transport = emptySet(), dateRange = null))
     private val searchQuery = MutableStateFlow<SearchQuery>(SearchQuery.Blank)
@@ -96,7 +102,7 @@ internal class HomeViewModel(
                 searchHistoryService.observe(),
             ) { args ->
                 val isRefreshing = args[0] as Boolean
-                val current = args[1] as Map<ProviderId, IpAddressEntry>
+                val current = args[1] as Map<ProviderId, CurrentIpAddressEntry>
                 val recent = args[2] as List<AddressHistory>
                 val [filter, query] = args[3] as Pair<SearchFilter, SearchQuery>
                 val providerNames = args[4] as Map<ProviderId, String>
@@ -166,16 +172,21 @@ internal class HomeViewModel(
                 val jobs = providers.map { provider ->
                     async {
                         try {
-                            withTimeout(5.seconds) {
+                            withTimeout(TIMEOUT) {
                                 delay(200.milliseconds)
                                 when (val result = getProviderIpAddressUseCase.get(provider.id)) {
                                     GetProviderIpAddressUseCase.Result.ProviderNotFound -> null
                                     is GetProviderIpAddressUseCase.Result.ProviderStrategyError ->
-                                        null
+                                        provider.id to
+                                            CurrentIpAddressEntry.Error(
+                                                uniqueId = provider.id.value.toString(),
+                                                provider = provider.name,
+                                                stackTrace = result.throwable.stackTraceToString(),
+                                            )
 
                                     is GetProviderIpAddressUseCase.Result.Success ->
                                         provider.id to
-                                            IpAddressEntry(
+                                            CurrentIpAddressEntry.Success(
                                                 uniqueId = provider.id.value.toString(),
                                                 provider = result.providerName,
                                                 timestamp =
@@ -187,8 +198,21 @@ internal class HomeViewModel(
                                             )
                                 }
                             }
-                        } catch (_: TimeoutCancellationException) {
-                            null
+                        } catch (e: TimeoutCancellationException) {
+                            provider.id to
+                                CurrentIpAddressEntry.Error(
+                                    uniqueId = provider.id.value.toString(),
+                                    provider = provider.name,
+                                    stackTrace = e.stackTraceToString(),
+                                )
+                        } catch (e: Throwable) {
+                            if (e is CancellationException) throw e
+                            provider.id to
+                                CurrentIpAddressEntry.Error(
+                                    uniqueId = provider.id.value.toString(),
+                                    provider = provider.name,
+                                    stackTrace = e.stackTraceToString(),
+                                )
                         }
                     }
                 }

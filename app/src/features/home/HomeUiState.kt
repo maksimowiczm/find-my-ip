@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDateTime
 
 @Immutable
 internal data class HomeUiState(
-    val current: List<IpAddressEntry>,
+    val current: List<CurrentIpAddressEntry>,
     val recent: List<IpAddressEntry>,
     val searchHistory: List<String>,
     val providers: List<ProviderOption>,
@@ -32,6 +32,28 @@ internal data class IpAddressEntry(
     val address: IpAddress,
     val transports: Set<Transport>,
 )
+
+@Immutable
+internal sealed interface CurrentIpAddressEntry {
+    val uniqueId: String
+    val provider: String?
+
+    @Immutable
+    data class Success(
+        override val uniqueId: String,
+        override val provider: String?,
+        val timestamp: LocalDateTime,
+        val address: IpAddress,
+        val transports: Set<Transport>,
+    ) : CurrentIpAddressEntry
+
+    @Immutable
+    data class Error(
+        override val uniqueId: String,
+        override val provider: String?,
+        val stackTrace: String?,
+    ) : CurrentIpAddressEntry
+}
 
 @Immutable
 internal data class SearchFilter(
