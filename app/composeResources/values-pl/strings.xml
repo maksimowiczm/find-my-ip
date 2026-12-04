@@ -50,5 +50,12 @@
     <string name="option_strategy_text">Tekst</string>
     <string name="option_strategy_json">JSON</string>
 
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_ethernet">Ethernet</string>
+    <string name="transport_cellular">Komórkowa</string>
+    <string name="transport_bluetooth">Bluetooth</string>
+    <string name="transport_other">Inne</string>
+    <string name="transport_vpn">VPN</string>
+
     <string name="error_failed_to_fetch">Nie udało się pobrać</string>
 </resources>

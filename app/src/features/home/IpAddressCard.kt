@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.Icon
@@ -29,7 +30,6 @@ import com.maksimowiczm.core.compose.icons.outlined.KeyboardArrowUp
 import com.maksimowiczm.core.compose.utility.InteractionShapes
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
-import com.maksimowiczm.findmyip.core.common.domain.physical
 import com.maksimowiczm.findmyip.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,11 +73,12 @@ internal fun IpAddressCard(
                     )
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                entry.transports.physical.Icon(Modifier.size(24.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                entry.transports.forEach { transport ->
+                    transport.Icon(Modifier.size(24.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = entry.address.toString(),
                     style = MaterialTheme.typography.headlineSmall,
@@ -127,11 +128,12 @@ internal fun CurrentIpAddressCard(
                     )
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                entry.transports.physical.Icon(Modifier.size(24.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                entry.transports.forEach { transport ->
+                    transport.Icon(Modifier.size(24.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = entry.address.toString(),
                     style = MaterialTheme.typography.headlineSmall,

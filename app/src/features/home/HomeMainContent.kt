@@ -197,7 +197,7 @@ private fun HomeMainContentPreview() {
                                     IpAddress.V4(
                                         0x7F000001u,
                                     ),
-                                transports = setOf(Transport.Wifi),
+                                transports = listOf(Transport.Wifi),
                                 provider = "ipify IPv4",
                             ),
                             CurrentIpAddressEntry.Success(
@@ -209,7 +209,7 @@ private fun HomeMainContentPreview() {
                                     IpAddress.V4(
                                         0xC0A80164u,
                                     ),
-                                transports = setOf(Transport.Ethernet),
+                                transports = listOf(Transport.Ethernet),
                                 provider = "ipify IPv4",
                             ),
                         ),
@@ -225,7 +225,7 @@ private fun HomeMainContentPreview() {
                                         0x20010db800000000uL,
                                         0x0000000000000001uL,
                                     ),
-                                transports = setOf(Transport.Cellular),
+                                transports = listOf(Transport.Cellular),
                                 provider = "ipify IPv6",
                             ),
                         ),

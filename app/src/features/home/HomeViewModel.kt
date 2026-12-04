@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import com.maksimowiczm.findmyip.core.history.application.SearchHistoryService
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
@@ -15,9 +16,10 @@ import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
-import kotlinx.coroutines.CancellationException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
@@ -44,7 +46,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Duration
 
 internal class HomeViewModel(
     private val providerReadModel: ProviderReadModel,
@@ -60,8 +61,7 @@ internal class HomeViewModel(
 
     private val isRefreshing = MutableStateFlow(false)
     private val current = MutableStateFlow<Map<ProviderId, CurrentIpAddressEntry>>(emptyMap())
-    private val searchFilter =
-        MutableStateFlow(SearchFilter(transport = emptySet(), dateRange = null))
+    private val searchFilter = MutableStateFlow(SearchFilter())
     private val searchQuery = MutableStateFlow<SearchQuery>(SearchQuery.Blank)
     private val recentHistory = historyRepository.observeRecent(limitPerProvider = 3)
 
@@ -73,7 +73,8 @@ internal class HomeViewModel(
                 val range = filter.dateRange
                 historyRepository.search(
                     query = query,
-                    transports = filter.transport,
+                    transportsAny = filter.transportsAny,
+                    transportsAll = filter.transportsAll,
                     providerIds = filter.providerIds,
                     start = range?.start?.atStartOfDayIn(timeZone),
                     endExclusive = range?.end?.plus(DatePeriod(days = 1))?.atStartOfDayIn(timeZone),
@@ -117,7 +118,8 @@ internal class HomeViewModel(
                     searchFilter = filter,
                     isSearchActive =
                         query != SearchQuery.Blank ||
-                            filter.transport.isNotEmpty() ||
+                            filter.transportsAny.isNotEmpty() ||
+                            filter.transportsAll.isNotEmpty() ||
                             filter.providerIds.isNotEmpty() ||
                             filter.dateRange != null,
                 )
@@ -194,7 +196,7 @@ internal class HomeViewModel(
                                                         TimeZone.currentSystemDefault(),
                                                     ),
                                                 address = result.ipAddress,
-                                                transports = result.transports,
+                                                transports = result.transports.prioritizePhysical(),
                                             )
                                 }
                             }
@@ -229,7 +231,11 @@ internal class HomeViewModel(
             uniqueId = id.uuid.toString(),
             timestamp = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()),
             address = address,
-            transports = transports,
+            transports = transports.prioritizePhysical(),
             provider = providerName,
         )
+}
+
+private fun Iterable<Transport>.prioritizePhysical() = sortedWith { transport, _ ->
+    if (transport is Transport.Physical) 1 else 0
 }

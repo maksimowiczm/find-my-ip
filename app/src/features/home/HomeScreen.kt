@@ -222,7 +222,7 @@ private fun HomeScreen(
         onPhysicalTransportSelected = {
             onSearchFilter(
                 uiState.searchFilter.copy(
-                    transport = setOf(it),
+                    transportsAny = setOf(it),
                 ),
             )
             if (!isSearch) backStack.add(Search)

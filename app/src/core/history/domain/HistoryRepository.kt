@@ -13,7 +13,8 @@ interface HistoryRepository {
         query: SearchQuery,
         start: Instant?,
         endExclusive: Instant?,
-        transports: Set<Transport>,
+        transportsAny: Set<Transport>,
+        transportsAll: Set<Transport>,
         providerIds: Set<ProviderId>,
     ): Flow<PagingData<AddressHistory>>
 

@@ -28,6 +28,3 @@ sealed interface Transport {
         val all: List<Transport> = listOf(Wifi, Cellular, Ethernet, Bluetooth, Vpn, Other)
     }
 }
-
-val Iterable<Transport>.physical: Transport.Physical
-    get() = filterIsInstance<Transport.Physical>().first()

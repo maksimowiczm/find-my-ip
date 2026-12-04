@@ -253,82 +253,6 @@ internal fun HomeSearchContent(
             }
             item {
                 var expanded by rememberSaveable { mutableStateOf(false) }
-                FilterChip(
-                    selected = uiState.searchFilter.transport.isNotEmpty(),
-                    onClick = { expanded = !expanded },
-                    label = {
-                        val text =
-                            if (uiState.searchFilter.transport.isEmpty())
-                                stringResource(Res.string.headline_transport)
-                            else
-                                buildString {
-                                    append(
-                                        uiState.searchFilter.transport.first().stringResource(),
-                                    )
-                                    if (uiState.searchFilter.transport.size > 1)
-                                        append("+${uiState.searchFilter.transport.size - 1}")
-                                }
-                        Text(text)
-                        DropdownMenuPopup(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                        ) {
-                            DropdownMenuGroup(
-                                shapes = MenuDefaults.groupShape(0, Transport.Physical.all.size),
-                            ) {
-                                Transport.Physical.all.forEachIndexed { i, entry ->
-                                    val checked = uiState.searchFilter.transport.contains(entry)
-
-                                    DropdownMenuItem(
-                                        checked = checked,
-                                        onCheckedChange = {
-                                            onSearchFilter(
-                                                uiState.searchFilter.copy(
-                                                    transport =
-                                                        if (checked)
-                                                            uiState.searchFilter.transport - entry
-                                                        else uiState.searchFilter.transport + entry,
-                                                ),
-                                            )
-                                        },
-                                        text = { Text(entry.stringResource()) },
-                                        shapes =
-                                            MenuDefaults.itemShape(i, Transport.Physical.all.size),
-                                        leadingIcon = {
-                                            entry.Icon(
-                                                contentDescription = null,
-                                                modifier =
-                                                    Modifier.size(MenuDefaults.LeadingIconSize),
-                                            )
-                                        },
-                                        checkedLeadingIcon = {
-                                            entry.Icon(
-                                                contentDescription = null,
-                                                modifier =
-                                                    Modifier.size(MenuDefaults.LeadingIconSize),
-                                            )
-                                        },
-                                    )
-                                    if (i != Transport.Physical.all.lastIndex)
-                                        Spacer(Modifier.height(2.dp))
-                                }
-                            }
-                        }
-                    },
-                    trailingIcon = {
-                        Icon(
-                            Icons.Outlined.ArrowDropDown,
-                            contentDescription = stringResource(Res.string.action_choose_transport),
-                        )
-                    },
-                    colors =
-                        FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                )
-            }
-            item {
-                var expanded by rememberSaveable { mutableStateOf(false) }
                 val selectedIds =
                     remember(uiState.searchFilter.providerIds) { uiState.searchFilter.providerIds }
                 val providers =
@@ -399,6 +323,106 @@ internal fun HomeSearchContent(
                             contentDescription = stringResource(Res.string.action_choose_provider),
                         )
                     },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                )
+            }
+            item {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+
+                FilterChip(
+                    selected = uiState.searchFilter.transportsAny.isNotEmpty(),
+                    onClick = { expanded = !expanded },
+                    label = {
+                        val text =
+                            if (uiState.searchFilter.transportsAny.isEmpty())
+                                stringResource(Res.string.headline_transport)
+                            else
+                                buildString {
+                                    append(
+                                        uiState.searchFilter.transportsAny.first().stringResource(),
+                                    )
+                                    if (uiState.searchFilter.transportsAny.size > 1)
+                                        append("+${uiState.searchFilter.transportsAny.size - 1}")
+                                }
+                        Text(text)
+                        DropdownMenuPopup(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                        ) {
+                            DropdownMenuGroup(
+                                shapes = MenuDefaults.groupShape(0, Transport.Physical.all.size),
+                            ) {
+                                Transport.Physical.all.forEachIndexed { i, entry ->
+                                    val checked = uiState.searchFilter.transportsAny.contains(entry)
+
+                                    DropdownMenuItem(
+                                        checked = checked,
+                                        onCheckedChange = {
+                                            onSearchFilter(
+                                                uiState.searchFilter.copy(
+                                                    transportsAny =
+                                                        if (checked)
+                                                            uiState.searchFilter.transportsAny -
+                                                                entry
+                                                        else
+                                                            uiState.searchFilter.transportsAny +
+                                                                entry,
+                                                ),
+                                            )
+                                        },
+                                        text = { Text(entry.stringResource()) },
+                                        shapes =
+                                            MenuDefaults.itemShape(i, Transport.Physical.all.size),
+                                        leadingIcon = {
+                                            entry.Icon(
+                                                contentDescription = null,
+                                                modifier =
+                                                    Modifier.size(MenuDefaults.LeadingIconSize),
+                                            )
+                                        },
+                                        checkedLeadingIcon = {
+                                            entry.Icon(
+                                                contentDescription = null,
+                                                modifier =
+                                                    Modifier.size(MenuDefaults.LeadingIconSize),
+                                            )
+                                        },
+                                    )
+                                    if (i != Transport.Physical.all.lastIndex)
+                                        Spacer(Modifier.height(2.dp))
+                                }
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Outlined.ArrowDropDown,
+                            contentDescription = stringResource(Res.string.action_choose_transport),
+                        )
+                    },
+                    colors =
+                        FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                )
+            }
+            item {
+                val selected = Transport.Vpn in uiState.searchFilter.transportsAll
+                FilterChip(
+                    selected = selected,
+                    onClick = {
+                        onSearchFilter(
+                            uiState.searchFilter.copy(
+                                transportsAll =
+                                    if (selected) uiState.searchFilter.transportsAll - Transport.Vpn
+                                    else uiState.searchFilter.transportsAll + Transport.Vpn,
+                            ),
+                        )
+                    },
+                    label = { Text(Transport.Vpn.stringResource()) },
                     colors =
                         FilterChipDefaults.filterChipColors(
                             containerColor = MaterialTheme.colorScheme.surface,

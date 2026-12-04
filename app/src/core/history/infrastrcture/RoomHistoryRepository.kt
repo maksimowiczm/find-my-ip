@@ -29,12 +29,14 @@ internal class RoomHistoryRepository(
         query: SearchQuery,
         start: Instant?,
         endExclusive: Instant?,
-        transports: Set<Transport>,
+        transportsAny: Set<Transport>,
+        transportsAll: Set<Transport>,
         providerIds: Set<ProviderId>,
     ): Flow<PagingData<AddressHistory>> =
         Pager(config = PagingConfig(pageSize = 50, enablePlaceholders = false)) {
                 dao.search(
-                    transports = transports,
+                    transportsAny = transportsAny,
+                    transportsAll = transportsAll,
                     filterByProvider = providerIds.isNotEmpty(),
                     providerIds = providerIds.map { it.value },
                     startEpochMs = start?.toEpochMilliseconds(),

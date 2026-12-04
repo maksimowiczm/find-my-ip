@@ -30,7 +30,7 @@ internal data class IpAddressEntry(
     val provider: String?,
     val timestamp: LocalDateTime,
     val address: IpAddress,
-    val transports: Set<Transport>,
+    val transports: List<Transport>,
 )
 
 @Immutable
@@ -44,7 +44,7 @@ internal sealed interface CurrentIpAddressEntry {
         override val provider: String?,
         val timestamp: LocalDateTime,
         val address: IpAddress,
-        val transports: Set<Transport>,
+        val transports: List<Transport>,
     ) : CurrentIpAddressEntry
 
     @Immutable
@@ -57,7 +57,8 @@ internal sealed interface CurrentIpAddressEntry {
 
 @Immutable
 internal data class SearchFilter(
-    val transport: Set<Transport.Physical> = emptySet(),
+    val transportsAny: Set<Transport> = emptySet(),
+    val transportsAll: Set<Transport> = emptySet(),
     val dateRange: DateRange? = null,
     val providerIds: Set<ProviderId> = emptySet(),
 )
