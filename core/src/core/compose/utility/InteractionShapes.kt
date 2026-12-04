@@ -56,7 +56,7 @@ class InteractionShapes(
 fun rememberInteractionAnimatedShape(
     shapes: InteractionShapes,
     interactionSource: InteractionSource,
-    animationSpec: FiniteAnimationSpec<Float> = MaterialTheme.motionScheme.fastSpatialSpec(),
+    animationSpec: FiniteAnimationSpec<Float> = MaterialTheme.motionScheme.fastEffectsSpec(),
 ): Shape {
     val isPressed by interactionSource.collectIsPressedAsState()
     val isFocused by interactionSource.collectIsFocusedAsState()
