@@ -52,6 +52,7 @@ internal fun HomeMainContent(
         onRefresh = onRefresh,
         modifier = modifier,
         state = pullState,
+        enabled = uiState.providers.isNotEmpty(),
         indicator = {
             HomeLoadingIndicator(
                 state = pullState,
