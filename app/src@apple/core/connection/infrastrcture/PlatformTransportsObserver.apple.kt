@@ -20,6 +20,7 @@ import platform.Network.nw_path_uses_interface_type
 import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_get_global_queue
 
+// TODO
 internal actual class PlatformTransportsObserver : TransportsObserver {
     actual override fun observe(): Flow<Set<Transport>> = callbackFlow {
         val monitor = requireNotNull(nw_path_monitor_create())
