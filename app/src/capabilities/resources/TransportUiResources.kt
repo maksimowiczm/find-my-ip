@@ -22,7 +22,7 @@ fun Transport.Physical.stringResource(): String =
 @Composable
 fun Transport.Physical.Icon(
     modifier: Modifier = Modifier,
-    contentDescription: String = stringResource(),
+    contentDescription: String? = stringResource(),
 ) {
     Icon(
         imageVector =

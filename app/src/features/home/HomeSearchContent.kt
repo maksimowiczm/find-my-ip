@@ -64,6 +64,7 @@ import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.icons.outlined.WavingHand
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
+import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
@@ -227,7 +228,11 @@ internal fun HomeSearchContent(
                                     text = { Text(stringResource(Res.string.option_custom_range)) },
                                     shapes = MenuDefaults.itemShape(presets.size, count),
                                     checkedLeadingIcon = {
-                                        Icon(Icons.Outlined.Check, contentDescription = null)
+                                        Icon(
+                                            Icons.Outlined.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                        )
                                     },
                                 )
                             }
@@ -289,10 +294,18 @@ internal fun HomeSearchContent(
                                         text = { Text(entry.stringResource()) },
                                         shapes =
                                             MenuDefaults.itemShape(i, Transport.Physical.all.size),
-                                        checkedLeadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Check,
+                                        leadingIcon = {
+                                            entry.Icon(
                                                 contentDescription = null,
+                                                modifier =
+                                                    Modifier.size(MenuDefaults.LeadingIconSize),
+                                            )
+                                        },
+                                        checkedLeadingIcon = {
+                                            entry.Icon(
+                                                contentDescription = null,
+                                                modifier =
+                                                    Modifier.size(MenuDefaults.LeadingIconSize),
                                             )
                                         },
                                     )
@@ -305,8 +318,7 @@ internal fun HomeSearchContent(
                     trailingIcon = {
                         Icon(
                             Icons.Outlined.ArrowDropDown,
-                            contentDescription =
-                                stringResource(Res.string.action_choose_transport),
+                            contentDescription = stringResource(Res.string.action_choose_transport),
                         )
                     },
                     colors =
@@ -369,6 +381,8 @@ internal fun HomeSearchContent(
                                                 Icon(
                                                     imageVector = Icons.Outlined.Check,
                                                     contentDescription = null,
+                                                    modifier =
+                                                        Modifier.size(MenuDefaults.LeadingIconSize),
                                                 )
                                             },
                                         )
