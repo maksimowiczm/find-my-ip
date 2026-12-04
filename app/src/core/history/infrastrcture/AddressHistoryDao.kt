@@ -3,7 +3,7 @@ package com.maksimowiczm.findmyip.core.history.infrastrcture
 import androidx.paging.PagingSource
 import androidx.room3.*
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 
@@ -30,7 +30,7 @@ interface AddressHistoryDao {
         """
         SELECT *
         FROM AddressHistory
-        WHERE connectionType IN (:connectionTypes)
+        WHERE (:transports = 0 OR (transports & :transports) != 0)
           AND (:filterByProvider = 0 OR providerId IN (:providerIds))
           AND (:startEpochMs IS NULL OR timestampEpochMs >= :startEpochMs)
           AND (:endExclusiveEpochMs IS NULL OR timestampEpochMs < :endExclusiveEpochMs)
@@ -40,7 +40,7 @@ interface AddressHistoryDao {
         """,
     )
     fun search(
-        connectionTypes: List<ConnectionType>,
+        transports: Set<Transport>,
         filterByProvider: Boolean,
         providerIds: List<Uuid>,
         startEpochMs: Long?,

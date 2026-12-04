@@ -7,7 +7,7 @@
     <string name="headline_current">Aktualny</string>
     <string name="headline_recent">Ostatnie</string>
     <string name="headline_date">Data</string>
-    <string name="headline_connection_type">Typ połączenia</string>
+    <string name="headline_transport">Transport</string>
     <string name="headline_supported_queries">Obsługiwane zapytania</string>
     <string name="headline_ip_address">Adres IP</string>
     <string name="headline_sponsor">Sponsor</string>
@@ -27,7 +27,7 @@
     <string name="action_search">Szukaj</string>
     <string name="action_go_back">Wróć</string>
     <string name="action_choose_date_range">Wybierz zakres dat</string>
-    <string name="action_choose_connection_type">Wybierz typ połączenia</string>
+    <string name="action_choose_transport">Wybierz transport</string>
     <string name="action_choose_provider">Wybierz dostawcę</string>
     <string name="action_fill_search_query">Wprowadź zapytanie</string>
     <string name="action_delete">Usuń</string>

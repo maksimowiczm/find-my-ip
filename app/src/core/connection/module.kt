@@ -1,8 +1,8 @@
 package com.maksimowiczm.findmyip.core.connection
 
 import com.maksimowiczm.findmyip.core.connection.application.ConnectionRecordService
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
-import com.maksimowiczm.findmyip.core.connection.infrastrcture.PlatformConnectionTypeObserver
+import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
+import com.maksimowiczm.findmyip.core.connection.infrastrcture.PlatformTransportsObserver
 import org.koin.core.definition.KoinDefinition
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -10,8 +10,7 @@ import org.koin.plugin.module.dsl.factory
 
 internal fun Module.connection() {
     factory<ConnectionRecordService>()
-    platformConnectionTypeObserver().bind<ConnectionTypeObserver>()
+    platformTransportsObserver().bind<TransportsObserver>()
 }
 
-internal expect fun Module.platformConnectionTypeObserver():
-    KoinDefinition<PlatformConnectionTypeObserver>
+internal expect fun Module.platformTransportsObserver(): KoinDefinition<PlatformTransportsObserver>

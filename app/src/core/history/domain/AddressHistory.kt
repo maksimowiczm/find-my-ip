@@ -1,7 +1,7 @@
 package com.maksimowiczm.findmyip.core.history.domain
 
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlin.jvm.JvmInline
 import kotlin.time.Instant
@@ -13,6 +13,6 @@ data class AddressHistory(
     val id: AddressHistoryId = AddressHistoryId(),
     val timestamp: Instant,
     val address: IpAddress,
-    val connectionType: ConnectionType,
+    val transports: Set<Transport>,
     val providerId: ProviderId,
 )

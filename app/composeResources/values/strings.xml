@@ -7,7 +7,7 @@
     <string name="headline_current">Current</string>
     <string name="headline_recent">Recent</string>
     <string name="headline_date">Date</string>
-    <string name="headline_connection_type">Connection type</string>
+    <string name="headline_transport">Transport</string>
     <string name="headline_supported_queries">Supported queries</string>
     <string name="headline_ip_address">IP address</string>
     <string name="headline_sponsor">Sponsor</string>
@@ -27,7 +27,7 @@
     <string name="action_search">Search</string>
     <string name="action_go_back">Go back</string>
     <string name="action_choose_date_range">Choose date range</string>
-    <string name="action_choose_connection_type">Choose connection type</string>
+    <string name="action_choose_transport">Choose transport</string>
     <string name="action_choose_provider">Choose provider</string>
     <string name="action_fill_search_query">Fill search query</string>
     <string name="action_discard">Discard</string>

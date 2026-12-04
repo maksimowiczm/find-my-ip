@@ -28,7 +28,7 @@ import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
@@ -186,7 +186,7 @@ private fun HomeMainContentPreview() {
                                     IpAddress.V4(
                                         0x7F000001u,
                                     ),
-                                connectionType = ConnectionType.Wifi,
+                                transports = setOf(Transport.Wifi),
                                 provider = "ipify IPv4",
                             ),
                             IpAddressEntry(
@@ -198,7 +198,7 @@ private fun HomeMainContentPreview() {
                                     IpAddress.V4(
                                         0xC0A80164u,
                                     ),
-                                connectionType = ConnectionType.Ethernet,
+                                transports = setOf(Transport.Ethernet),
                                 provider = "ipify IPv4",
                             ),
                         ),
@@ -214,7 +214,7 @@ private fun HomeMainContentPreview() {
                                         0x20010db800000000uL,
                                         0x0000000000000001uL,
                                     ),
-                                connectionType = ConnectionType.Cellular,
+                                transports = setOf(Transport.Cellular),
                                 provider = "ipify IPv6",
                             ),
                         ),

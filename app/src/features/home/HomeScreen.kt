@@ -219,10 +219,10 @@ private fun HomeScreen(
     HomeAppModalWideNavigationRail(
         railState = railState,
         providers = uiState.providers,
-        onConnectionTypeClick = { connectionType ->
+        onPhysicalTransportSelected = {
             onSearchFilter(
                 uiState.searchFilter.copy(
-                    connectionTypes = setOf(connectionType),
+                    transport = setOf(it),
                 ),
             )
             if (!isSearch) backStack.add(Search)

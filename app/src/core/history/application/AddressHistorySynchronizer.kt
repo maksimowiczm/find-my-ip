@@ -20,7 +20,7 @@ class AddressHistorySynchronizer(val historyRepository: HistoryRepository) : Eve
                 AddressHistory(
                     timestamp = event.timestamp,
                     address = event.ipAddress,
-                    connectionType = event.connectionType,
+                    transports = event.transports,
                     providerId = event.providerId,
                 ),
             )

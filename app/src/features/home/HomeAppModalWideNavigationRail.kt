@@ -23,7 +23,7 @@ import com.maksimowiczm.core.compose.icons.outlined.Folder
 import com.maksimowiczm.core.compose.icons.outlined.MenuOpen
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import com.maksimowiczm.findmyip.resources.*
 import kotlinx.coroutines.launch
@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HomeAppModalWideNavigationRail(
     railState: WideNavigationRailState,
     providers: List<ProviderOption>,
-    onConnectionTypeClick: (ConnectionType) -> Unit,
+    onPhysicalTransportSelected: (Transport.Physical) -> Unit,
     onProviderClick: (ProviderId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -74,15 +74,15 @@ internal fun HomeAppModalWideNavigationRail(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = stringResource(Res.string.headline_connection_type),
+                text = stringResource(Res.string.headline_transport),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 36.dp),
             )
-            ConnectionType.entries.forEach { entry ->
+            Transport.Physical.all.forEach { entry ->
                 WideNavigationRailItem(
                     selected = false,
-                    onClick = { onConnectionTypeClick(entry) },
+                    onClick = { onPhysicalTransportSelected(entry) },
                     icon = { entry.Icon() },
                     label = { Text(entry.stringResource()) },
                     railExpanded = railState.targetValue == WideNavigationRailValue.Expanded,

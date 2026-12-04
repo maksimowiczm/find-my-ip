@@ -6,7 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.filter
 import androidx.paging.map
 import com.maksimowiczm.core.room.RoomJson.Companion.asRoomJson
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistoryId
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
@@ -29,12 +29,12 @@ internal class RoomHistoryRepository(
         query: SearchQuery,
         start: Instant?,
         endExclusive: Instant?,
-        connectionTypes: Set<ConnectionType>,
+        transports: Set<Transport>,
         providerIds: Set<ProviderId>,
     ): Flow<PagingData<AddressHistory>> =
         Pager(config = PagingConfig(pageSize = 50, enablePlaceholders = false)) {
                 dao.search(
-                    connectionTypes = connectionTypes.toList(),
+                    transports = transports,
                     filterByProvider = providerIds.isNotEmpty(),
                     providerIds = providerIds.map { it.value },
                     startEpochMs = start?.toEpochMilliseconds(),
@@ -78,7 +78,7 @@ private class RoomHistoryWriteScope(private val dao: AddressHistoryDao) :
                 timestampEpochMs = addressHistory.timestamp.toEpochMilliseconds(),
                 ipAddress = addressHistory.address.asRoomJson(),
                 canonicalAddress = addressHistory.address.toString(),
-                connectionType = addressHistory.connectionType,
+                transports = addressHistory.transports,
             ),
         )
     }
@@ -119,6 +119,6 @@ private fun AddressHistoryEntity.toAddressHistory() =
         id = AddressHistoryId(uuid),
         timestamp = Instant.fromEpochMilliseconds(timestampEpochMs),
         address = ipAddress.value,
-        connectionType = connectionType,
+        transports = transports,
         providerId = ProviderId(providerId),
     )

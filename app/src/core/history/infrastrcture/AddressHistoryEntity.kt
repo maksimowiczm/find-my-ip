@@ -3,7 +3,7 @@ package com.maksimowiczm.findmyip.core.history.infrastrcture
 import androidx.room3.*
 import com.maksimowiczm.core.room.RoomJson
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import kotlin.uuid.Uuid
 
 @Entity(tableName = "AddressHistory")
@@ -15,5 +15,5 @@ data class AddressHistoryEntity(
     val timestampEpochMs: Long,
     val ipAddress: RoomJson<IpAddress>,
     val canonicalAddress: String,
-    val connectionType: ConnectionType,
+    val transports: Set<Transport>,
 )

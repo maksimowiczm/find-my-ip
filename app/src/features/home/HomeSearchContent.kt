@@ -67,7 +67,7 @@ import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -249,21 +249,19 @@ internal fun HomeSearchContent(
             item {
                 var expanded by rememberSaveable { mutableStateOf(false) }
                 FilterChip(
-                    selected = uiState.searchFilter.connectionTypes.isNotEmpty(),
+                    selected = uiState.searchFilter.transport.isNotEmpty(),
                     onClick = { expanded = !expanded },
                     label = {
                         val text =
-                            if (uiState.searchFilter.connectionTypes.isEmpty())
-                                stringResource(Res.string.headline_connection_type)
+                            if (uiState.searchFilter.transport.isEmpty())
+                                stringResource(Res.string.headline_transport)
                             else
                                 buildString {
                                     append(
-                                        uiState.searchFilter.connectionTypes
-                                            .first()
-                                            .stringResource(),
+                                        uiState.searchFilter.transport.first().stringResource(),
                                     )
-                                    if (uiState.searchFilter.connectionTypes.size > 1)
-                                        append("+${uiState.searchFilter.connectionTypes.size - 1}")
+                                    if (uiState.searchFilter.transport.size > 1)
+                                        append("+${uiState.searchFilter.transport.size - 1}")
                                 }
                         Text(text)
                         DropdownMenuPopup(
@@ -271,30 +269,26 @@ internal fun HomeSearchContent(
                             onDismissRequest = { expanded = false },
                         ) {
                             DropdownMenuGroup(
-                                shapes = MenuDefaults.groupShape(0, ConnectionType.entries.size),
+                                shapes = MenuDefaults.groupShape(0, Transport.Physical.all.size),
                             ) {
-                                ConnectionType.entries.forEachIndexed { i, entry ->
-                                    val checked =
-                                        uiState.searchFilter.connectionTypes.contains(entry)
+                                Transport.Physical.all.forEachIndexed { i, entry ->
+                                    val checked = uiState.searchFilter.transport.contains(entry)
 
                                     DropdownMenuItem(
                                         checked = checked,
                                         onCheckedChange = {
                                             onSearchFilter(
                                                 uiState.searchFilter.copy(
-                                                    connectionTypes =
+                                                    transport =
                                                         if (checked)
-                                                            uiState.searchFilter.connectionTypes -
-                                                                entry
-                                                        else
-                                                            uiState.searchFilter.connectionTypes +
-                                                                entry,
+                                                            uiState.searchFilter.transport - entry
+                                                        else uiState.searchFilter.transport + entry,
                                                 ),
                                             )
                                         },
                                         text = { Text(entry.stringResource()) },
                                         shapes =
-                                            MenuDefaults.itemShape(i, ConnectionType.entries.size),
+                                            MenuDefaults.itemShape(i, Transport.Physical.all.size),
                                         checkedLeadingIcon = {
                                             Icon(
                                                 imageVector = Icons.Outlined.Check,
@@ -302,7 +296,7 @@ internal fun HomeSearchContent(
                                             )
                                         },
                                     )
-                                    if (i != ConnectionType.entries.lastIndex)
+                                    if (i != Transport.Physical.all.lastIndex)
                                         Spacer(Modifier.height(2.dp))
                                 }
                             }
@@ -312,7 +306,7 @@ internal fun HomeSearchContent(
                         Icon(
                             Icons.Outlined.ArrowDropDown,
                             contentDescription =
-                                stringResource(Res.string.action_choose_connection_type),
+                                stringResource(Res.string.action_choose_transport),
                         )
                     },
                     colors =

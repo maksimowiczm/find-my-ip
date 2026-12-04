@@ -3,6 +3,7 @@ package com.maksimowiczm.findmyip.core.connection.domain
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.functional.Decider
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlin.jvm.JvmInline
 import kotlin.time.Instant
@@ -15,7 +16,7 @@ import kotlinx.serialization.Serializable
 data class ConnectionRecord(
     val id: ConnectionRecordId = ConnectionRecordId(),
     val ipAddress: IpAddress,
-    val connectionType: ConnectionType,
+    val transports: Set<Transport>,
     val providerId: ProviderId,
     val timestamp: Instant,
 )
@@ -24,7 +25,7 @@ sealed interface ConnectionRecordCommand {
     data class Record(
         val id: ConnectionRecordId,
         val ipAddress: IpAddress,
-        val connectionType: ConnectionType,
+        val transports: Set<Transport>,
         val providerId: ProviderId,
         val timestamp: Instant,
     ) : ConnectionRecordCommand
@@ -36,7 +37,7 @@ sealed interface ConnectionRecordCommand {
 data class ConnectionRecordedEvent(
     val id: ConnectionRecordId,
     val ipAddress: IpAddress,
-    val connectionType: ConnectionType,
+    val transports: Set<Transport>,
     val providerId: ProviderId,
     val timestamp: Instant,
 ) : ConnectionRecordEvent
@@ -48,7 +49,7 @@ fun ConnectionRecord?.decide(command: ConnectionRecordCommand): List<ConnectionR
                 ConnectionRecordedEvent(
                     id = command.id,
                     ipAddress = command.ipAddress,
-                    connectionType = command.connectionType,
+                    transports = command.transports,
                     providerId = command.providerId,
                     timestamp = command.timestamp,
                 ),
@@ -62,7 +63,7 @@ fun ConnectionRecord?.apply(event: ConnectionRecordEvent) =
             ConnectionRecord(
                 id = event.id,
                 ipAddress = event.ipAddress,
-                connectionType = event.connectionType,
+                transports = event.transports,
                 providerId = event.providerId,
                 timestamp = event.timestamp,
             )
@@ -72,11 +73,7 @@ fun Iterable<ConnectionRecordEvent>.toConnectionRecord(): ConnectionRecord? =
     fold(null) { state, event -> state.apply(event) }
 
 val connectionRecordDecider =
-    Decider<
-        ConnectionRecordCommand,
-        ConnectionRecordEvent,
-        ConnectionRecord?,
-    >(
+    Decider<ConnectionRecordCommand, ConnectionRecordEvent, ConnectionRecord?>(
         decide = { command, state -> state.decide(command) },
         evolve = { state, event -> state.apply(event) },
         initialState = null,

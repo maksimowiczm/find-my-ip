@@ -1,7 +1,7 @@
 package com.maksimowiczm.findmyip.core.history.domain
 
 import androidx.paging.PagingData
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +13,7 @@ interface HistoryRepository {
         query: SearchQuery,
         start: Instant?,
         endExclusive: Instant?,
-        connectionTypes: Set<ConnectionType>,
+        transports: Set<Transport>,
         providerIds: Set<ProviderId>,
     ): Flow<PagingData<AddressHistory>>
 

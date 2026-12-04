@@ -17,6 +17,7 @@ import com.maksimowiczm.findmyip.core.provider.infrastrcture.RoomJsonProviderStr
     UuidConverter::class,
     RoomJsonIpAddressConverter::class,
     RoomJsonProviderStrategyConverter::class,
+    TransportsConverter::class,
 )
 @ConstructedBy(ReadModelDatabaseConstructor::class)
 internal abstract class ReadModelDatabase : RoomDatabase() {

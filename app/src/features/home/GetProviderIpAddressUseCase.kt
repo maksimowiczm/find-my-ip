@@ -1,11 +1,11 @@
 package com.maksimowiczm.findmyip.features.home
 
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.application.ConnectionRecordService
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordCommand
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordId
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
+import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import com.maksimowiczm.findmyip.core.provider.application.ProviderService
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderStrategyExecutor
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.first
 class GetProviderIpAddressUseCase(
     private val connectionRecordService: ConnectionRecordService,
     private val providerService: ProviderService,
-    private val connectionTypeObserver: ConnectionTypeObserver,
+    private val transportsObserver: TransportsObserver,
     private val providerStrategyExecutor: ProviderStrategyExecutor,
     private val clock: Clock = Clock.System,
 ) {
@@ -30,7 +30,7 @@ class GetProviderIpAddressUseCase(
             val providerName: String,
             val timestamp: Instant,
             val ipAddress: IpAddress,
-            val connectionType: ConnectionType,
+            val transports: Set<Transport>,
         ) : Result
     }
 
@@ -38,7 +38,7 @@ class GetProviderIpAddressUseCase(
         val provider = providerService.observe(providerId).first() ?: return Result.ProviderNotFound
 
         val timestamp = clock.now()
-        val connectionType = connectionTypeObserver.observe().first()
+        val transports = transportsObserver.observe().first()
         val ipAddress =
             try {
                 providerStrategyExecutor.execute(provider.strategy)
@@ -55,7 +55,7 @@ class GetProviderIpAddressUseCase(
                 ConnectionRecordCommand.Record(
                     id = id,
                     ipAddress = ipAddress,
-                    connectionType = connectionType,
+                    transports = transports,
                     providerId = provider.id,
                     timestamp = timestamp,
                 ),
@@ -65,7 +65,7 @@ class GetProviderIpAddressUseCase(
             providerName = provider.name,
             timestamp = timestamp,
             ipAddress = ipAddress,
-            connectionType = connectionType,
+            transports = transports,
         )
     }
 }

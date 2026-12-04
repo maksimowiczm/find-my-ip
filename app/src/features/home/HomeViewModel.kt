@@ -5,8 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
+import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import com.maksimowiczm.findmyip.core.history.application.SearchHistoryService
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
@@ -49,14 +48,14 @@ internal class HomeViewModel(
     private val providerReadModel: ProviderReadModel,
     private val getProviderIpAddressUseCase: GetProviderIpAddressUseCase,
     historyRepository: HistoryRepository,
-    connectionTypeObserver: ConnectionTypeObserver,
+    transportsObserver: TransportsObserver,
     private val searchQueryParser: SearchQueryParser,
     private val searchHistoryService: SearchHistoryService,
 ) : ViewModel() {
     private val isRefreshing = MutableStateFlow(false)
     private val current = MutableStateFlow<Map<ProviderId, IpAddressEntry>>(emptyMap())
     private val searchFilter =
-        MutableStateFlow(SearchFilter(connectionTypes = emptySet(), dateRange = null))
+        MutableStateFlow(SearchFilter(transport = emptySet(), dateRange = null))
     private val searchQuery = MutableStateFlow<SearchQuery>(SearchQuery.Blank)
     private val recentHistory = historyRepository.observeRecent(limitPerProvider = 3)
 
@@ -68,8 +67,7 @@ internal class HomeViewModel(
                 val range = filter.dateRange
                 historyRepository.search(
                     query = query,
-                    connectionTypes =
-                        filter.connectionTypes.ifEmpty { ConnectionType.entries.toSet() },
+                    transports = filter.transport,
                     providerIds = filter.providerIds,
                     start = range?.start?.atStartOfDayIn(timeZone),
                     endExclusive = range?.end?.plus(DatePeriod(days = 1))?.atStartOfDayIn(timeZone),
@@ -113,7 +111,7 @@ internal class HomeViewModel(
                     searchFilter = filter,
                     isSearchActive =
                         query != SearchQuery.Blank ||
-                            filter.connectionTypes.isNotEmpty() ||
+                            filter.transport.isNotEmpty() ||
                             filter.providerIds.isNotEmpty() ||
                             filter.dateRange != null,
                 )
@@ -134,7 +132,7 @@ internal class HomeViewModel(
             )
 
     init {
-        connectionTypeObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
+        transportsObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
         providerReadModel.observeAll().onEach { refresh() }.launchIn(viewModelScope)
         searchQuery
             .filterIsInstance<SearchQuery.NotBlank>()
@@ -185,7 +183,7 @@ internal class HomeViewModel(
                                                         TimeZone.currentSystemDefault(),
                                                     ),
                                                 address = result.ipAddress,
-                                                connectionType = result.connectionType,
+                                                transports = result.transports,
                                             )
                                 }
                             }
@@ -207,7 +205,7 @@ internal class HomeViewModel(
             uniqueId = id.uuid.toString(),
             timestamp = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()),
             address = address,
-            connectionType = connectionType,
+            transports = transports,
             provider = providerName,
         )
 }

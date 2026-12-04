@@ -1,7 +1,7 @@
 package com.maksimowiczm.findmyip.core.connection.infrastrcture
 
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionType
-import com.maksimowiczm.findmyip.core.connection.domain.ConnectionTypeObserver
+import com.maksimowiczm.findmyip.core.common.domain.Transport
+import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -20,8 +20,8 @@ import platform.Network.nw_path_uses_interface_type
 import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_get_global_queue
 
-internal actual class PlatformConnectionTypeObserver : ConnectionTypeObserver {
-    actual override fun observe(): Flow<ConnectionType> = callbackFlow {
+internal actual class PlatformTransportsObserver : TransportsObserver {
+    actual override fun observe(): Flow<Set<Transport>> = callbackFlow {
         val monitor = requireNotNull(nw_path_monitor_create())
         nw_path_monitor_set_queue(
             monitor,
@@ -29,17 +29,20 @@ internal actual class PlatformConnectionTypeObserver : ConnectionTypeObserver {
         )
         nw_path_monitor_set_update_handler(monitor) { path ->
             if (path != null && nw_path_get_status(path) == nw_path_status_satisfied) {
-                val connectionType =
-                    when {
-                        nw_path_uses_interface_type(path, nw_interface_type_wired) ->
-                            ConnectionType.Ethernet
-                        nw_path_uses_interface_type(path, nw_interface_type_wifi) ->
-                            ConnectionType.Wifi
-                        nw_path_uses_interface_type(path, nw_interface_type_cellular) ->
-                            ConnectionType.Cellular
-                        else -> null
-                    }
-                if (connectionType != null) trySend(connectionType)
+                val transports = mutableSetOf<Transport>()
+                if (nw_path_uses_interface_type(path, nw_interface_type_wired)) {
+                    transports.add(Transport.Ethernet)
+                }
+                if (nw_path_uses_interface_type(path, nw_interface_type_wifi)) {
+                    transports.add(Transport.Wifi)
+                }
+                if (nw_path_uses_interface_type(path, nw_interface_type_cellular)) {
+                    transports.add(Transport.Cellular)
+                }
+                if (transports.isEmpty()) {
+                    transports.add(Transport.Other)
+                }
+                trySend(transports)
             }
         }
         nw_path_monitor_start(monitor)

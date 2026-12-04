@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.maksimowiczm.core.compose.utility.InteractionShapes
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
+import com.maksimowiczm.findmyip.core.common.domain.physical
 
 @Composable
 internal fun IpAddressCard(
@@ -68,7 +69,7 @@ internal fun IpAddressCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                entry.connectionType.Icon(Modifier.size(24.dp))
+                entry.transports.physical.Icon(Modifier.size(24.dp))
                 Text(
                     text = entry.address.toString(),
                     style = MaterialTheme.typography.headlineSmall,
