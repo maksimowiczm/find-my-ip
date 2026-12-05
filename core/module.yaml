@@ -9,6 +9,7 @@ dependencies:
   - $compose.foundation
   - $compose.material3
   - $kotlin.serialization.json
+  - $libs.androidx.datastore.preferences.core
   - $libs.androidx.room.runtime
   - $libs.insert.koin.core
   - $libs.jetbrains.navigation3.ui
