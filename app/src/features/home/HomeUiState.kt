@@ -11,11 +11,9 @@ import kotlinx.datetime.LocalDateTime
 internal data class HomeUiState(
     val current: List<CurrentIpAddressEntry>,
     val recent: List<IpAddressEntry>,
-    val searchHistory: List<String>,
     val providers: List<ProviderOption>,
     val searchFilter: SearchFilter,
     val isRefreshing: Boolean,
-    val isSearchActive: Boolean,
 )
 
 @Immutable

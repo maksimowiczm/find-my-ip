@@ -1,6 +1,5 @@
 package com.maksimowiczm.findmyip.features.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -28,9 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
@@ -41,13 +34,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
@@ -58,8 +51,6 @@ import com.maksimowiczm.core.compose.extensions.top
 import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.ArrowDropDown
 import com.maksimowiczm.core.compose.icons.outlined.Check
-import com.maksimowiczm.core.compose.icons.outlined.History
-import com.maksimowiczm.core.compose.icons.outlined.NorthWest
 import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.icons.outlined.WavingHand
 import com.maksimowiczm.core.compose.utility.LocalDateFormatter
@@ -85,10 +76,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HomeSearchContent(
     uiState: HomeUiState,
     searchResults: Flow<PagingData<IpAddressEntry>>,
+    hasSearchInput: Boolean,
     contentPadding: PaddingValues,
     onSearchFilter: (SearchFilter) -> Unit,
-    onFill: (String) -> Unit,
-    onSearch: (String) -> Unit,
     onCopyAddress: (IpAddress) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -430,12 +420,52 @@ internal fun HomeSearchContent(
                 )
             }
         }
-        if (uiState.isSearchActive && results.itemCount == 0) {
+        LazyColumn(
+            contentPadding =
+                contentPadding.horizontal() +
+                    contentPadding.bottom() +
+                    PaddingValues(
+                        top = LocalDensity.current.run { filterHeight.value.toDp() },
+                    ),
+        ) {
+            if (!hasSearchInput) {
+                item {
+                    SupportedQueriesCard(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            items(
+                count = results.itemCount,
+                key = results.itemKey { it.uniqueId },
+            ) { index ->
+                val entry = results[index]
+                if (entry != null) {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val shape =
+                        rememberInteractionAnimatedShape(
+                            shapes =
+                                IpAddressCardDefaults.interactionShapes(
+                                    index,
+                                    results.itemCount,
+                                ),
+                            interactionSource = interactionSource,
+                        )
+
+                    IpAddressCard(
+                        entry = entry,
+                        onClick = { onCopyAddress(entry.address) },
+                        interactionSource = interactionSource,
+                        shape = shape,
+                        modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
+                    )
+                    if (index != results.itemCount - 1) Spacer(Modifier.height(2.dp))
+                }
+            }
+        }
+        if (results.itemCount == 0 && results.loadState.refresh is LoadState.NotLoading) {
             Column(
-                modifier =
-                    Modifier.matchParentSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(contentPadding),
+                modifier = Modifier.matchParentSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             ) {
@@ -450,78 +480,6 @@ internal fun HomeSearchContent(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        } else {
-            LazyColumn(
-                contentPadding =
-                    contentPadding.horizontal() +
-                        contentPadding.bottom() +
-                        PaddingValues(
-                            top = LocalDensity.current.run { filterHeight.value.toDp() },
-                        ),
-            ) {
-                if (uiState.isSearchActive) {
-                    items(
-                        count = results.itemCount,
-                        key = results.itemKey { it.uniqueId },
-                    ) { index ->
-                        val entry = results[index]
-                        if (entry != null) {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val shape =
-                                rememberInteractionAnimatedShape(
-                                    shapes =
-                                        IpAddressCardDefaults.interactionShapes(
-                                            index,
-                                            results.itemCount,
-                                        ),
-                                    interactionSource = interactionSource,
-                                )
-
-                            IpAddressCard(
-                                entry = entry,
-                                onClick = { onCopyAddress(entry.address) },
-                                interactionSource = interactionSource,
-                                shape = shape,
-                                modifier = Modifier.padding(horizontal = 16.dp).animateItem(),
-                            )
-                            if (index != results.itemCount - 1) Spacer(Modifier.height(2.dp))
-                        }
-                    }
-                } else {
-                    item {
-                        SupportedQueriesCard(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                    items(uiState.searchHistory) { item ->
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    text = item,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                            },
-                            leadingContent = {
-                                Icon(
-                                    Icons.Outlined.History,
-                                    contentDescription = null,
-                                )
-                            },
-                            trailingContent = {
-                                IconButton(onClick = { onFill(item) }) {
-                                    Icon(
-                                        Icons.Outlined.NorthWest,
-                                        contentDescription =
-                                            stringResource(Res.string.action_fill_search_query),
-                                    )
-                                }
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { onSearch(item) },
-                        )
-                    }
-                }
             }
         }
     }
@@ -593,17 +551,14 @@ private fun HomeSearchContentPreview() {
                 HomeUiState(
                     current = emptyList(),
                     recent = emptyList(),
-                    searchHistory = listOf("192.168.1.*", "192.168.1.0/24"),
                     providers = emptyList(),
                     searchFilter = searchFilter,
                     isRefreshing = false,
-                    isSearchActive = false,
                 ),
             searchResults = remember { flowOf(PagingData.empty()) },
+            hasSearchInput = false,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             onSearchFilter = { searchFilter = it },
-            onFill = {},
-            onSearch = {},
             onCopyAddress = {},
         )
     }

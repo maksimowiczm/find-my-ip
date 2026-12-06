@@ -7,7 +7,6 @@ import com.maksimowiczm.core.room.roomJsonToString
 import com.maksimowiczm.core.room.stringToRoomJson
 import com.maksimowiczm.findmyip.core.analytics.domain.AnalyticsEvent
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordEvent
-import com.maksimowiczm.findmyip.core.history.domain.SearchHistoryEvent
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderEvent
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.PolymorphicSerializer
@@ -39,7 +38,6 @@ class RoomJsonDomainEventConverter {
                 subclassesOfSealed<ProviderEvent>()
                 subclassesOfSealed<ConnectionRecordEvent>()
                 subclassesOfSealed<AnalyticsEvent>()
-                subclassesOfSealed<SearchHistoryEvent>()
             }
         }
         explicitNulls = false

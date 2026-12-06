@@ -7,11 +7,8 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
-import com.maksimowiczm.findmyip.core.history.application.SearchHistoryService
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
-import com.maksimowiczm.findmyip.core.history.domain.SearchHistory
-import com.maksimowiczm.findmyip.core.history.domain.SearchHistoryCommand
 import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
@@ -31,7 +28,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
@@ -53,7 +49,6 @@ internal class HomeViewModel(
     historyRepository: HistoryRepository,
     transportsObserver: TransportsObserver,
     private val searchQueryParser: SearchQueryParser,
-    private val searchHistoryService: SearchHistoryService,
 ) : ViewModel() {
     private companion object {
         private val TIMEOUT: Duration = 60.seconds
@@ -98,30 +93,15 @@ internal class HomeViewModel(
                 isRefreshing,
                 current,
                 recentHistory,
-                combine(searchFilter, searchQuery) { filter, query -> filter to query },
+                searchFilter,
                 providerNameMap,
-                searchHistoryService.observe(),
-            ) { args ->
-                val isRefreshing = args[0] as Boolean
-                val current = args[1] as Map<ProviderId, CurrentIpAddressEntry>
-                val recent = args[2] as List<AddressHistory>
-                val [filter, query] = args[3] as Pair<SearchFilter, SearchQuery>
-                val providerNames = args[4] as Map<ProviderId, String>
-                val searchHistory = args[5] as SearchHistory
-
+            ) { isRefreshing, current, recent, filter, providerNames ->
                 HomeUiState(
                     current = current.values.toList(),
                     recent = recent.map { it.toIpAddressEntry(providerNames[it.providerId]) },
-                    searchHistory = searchHistory.history.map { it.query },
                     providers = providerNames.map { [id, name] -> ProviderOption(id, name) },
                     isRefreshing = isRefreshing,
                     searchFilter = filter,
-                    isSearchActive =
-                        query != SearchQuery.Blank ||
-                            filter.transportsAny.isNotEmpty() ||
-                            filter.transportsAll.isNotEmpty() ||
-                            filter.providerIds.isNotEmpty() ||
-                            filter.dateRange != null,
                 )
             }
             .stateIn(
@@ -131,23 +111,15 @@ internal class HomeViewModel(
                     HomeUiState(
                         current = emptyList(),
                         recent = emptyList(),
-                        searchHistory = emptyList(),
                         providers = emptyList(),
                         isRefreshing = false,
                         searchFilter = SearchFilter(),
-                        isSearchActive = false,
                     ),
             )
 
     init {
         transportsObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
         providerReadModel.observeAll().onEach { refresh() }.launchIn(viewModelScope)
-        searchQuery
-            .filterIsInstance<SearchQuery.NotBlank>()
-            .onEach { query ->
-                searchHistoryService.handle(SearchHistoryCommand.RecordSearchQuery(query))
-            }
-            .launchIn(viewModelScope)
     }
 
     fun updateSearchFilter(searchFilter: SearchFilter) {

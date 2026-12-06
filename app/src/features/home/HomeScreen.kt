@@ -7,7 +7,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -105,6 +104,13 @@ private fun HomeScreen(
         }
     }
 
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text }
+            .collectLatest {
+                onSearch(it.toString())
+            }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -162,12 +168,8 @@ private fun HomeScreen(
                                 HomeSearchContent(
                                     uiState = uiState,
                                     searchResults = searchResults,
+                                    hasSearchInput = textFieldState.text.isNotEmpty(),
                                     contentPadding = contentPadding.add(bottom = 8.dp),
-                                    onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
-                                    onSearch = {
-                                        textFieldState.setTextAndPlaceCursorAtEnd(it)
-                                        onSearch(it)
-                                    },
                                     onSearchFilter = onSearchFilter,
                                     onCopyAddress = onCopyAddress,
                                     modifier = Modifier.fillMaxSize(),
