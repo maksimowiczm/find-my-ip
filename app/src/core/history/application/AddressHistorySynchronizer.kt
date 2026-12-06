@@ -2,18 +2,23 @@ package com.maksimowiczm.findmyip.core.history.application
 
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.EventHandler
+import com.maksimowiczm.core.event.EventNotifier
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordedEvent
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
+import com.maksimowiczm.findmyip.core.history.domain.ProviderAddressChanged
 
-class AddressHistorySynchronizer(val historyRepository: HistoryRepository) : EventHandler {
+class AddressHistorySynchronizer(
+    val historyRepository: HistoryRepository,
+    val eventNotifier: EventNotifier,
+) : EventHandler {
     override suspend fun handle(event: DomainEvent) {
         if (event !is ConnectionRecordedEvent) return
 
-        historyRepository.withWriteTransaction {
+        val addressHistoryId = historyRepository.withWriteTransaction {
             val latest = getLatest(event.providerId)
             if (latest?.address == event.ipAddress) {
-                return@withWriteTransaction
+                return@withWriteTransaction null
             }
 
             insert(
@@ -22,6 +27,18 @@ class AddressHistorySynchronizer(val historyRepository: HistoryRepository) : Eve
                     address = event.ipAddress,
                     transports = event.transports,
                     providerId = event.providerId,
+                ),
+            )
+        }
+
+        if (addressHistoryId != null) {
+            eventNotifier.notify(
+                ProviderAddressChanged(
+                    addressHistoryId = addressHistoryId,
+                    timestamp = event.timestamp,
+                    address = event.ipAddress,
+                    providerId = event.providerId,
+                    transports = event.transports,
                 ),
             )
         }

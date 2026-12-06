@@ -52,13 +52,12 @@ internal class RoomHistoryRepository(
                     .map(AddressHistoryEntity::toAddressHistory)
             }
 
-    override suspend fun withWriteTransaction(block: suspend HistoryWriteScope.() -> Unit) {
+    override suspend fun <T> withWriteTransaction(block: suspend HistoryWriteScope.() -> T): T =
         dao.withWriteTransaction {
             RoomHistoryWriteScope(dao).use {
                 it.block()
             }
         }
-    }
 }
 
 private class RoomHistoryWriteScope(private val dao: AddressHistoryDao) :
@@ -70,19 +69,21 @@ private class RoomHistoryWriteScope(private val dao: AddressHistoryDao) :
         return dao.getLatest(providerId.value)?.toAddressHistory()
     }
 
-    override suspend fun insert(addressHistory: AddressHistory) {
+    override suspend fun insert(addressHistory: AddressHistory): AddressHistoryId {
         check(active) { "History write transaction has ended" }
-        dao.insert(
-            AddressHistoryEntity(
-                uuid = addressHistory.id.uuid,
-                providerId = addressHistory.providerId.value,
-                providerName = addressHistory.providerId.value.toString(),
-                timestampEpochMs = addressHistory.timestamp.toEpochMilliseconds(),
-                ipAddress = addressHistory.address.asRoomJson(),
-                canonicalAddress = addressHistory.address.toString(),
-                transports = addressHistory.transports,
-            ),
-        )
+        val id =
+            dao.insert(
+                AddressHistoryEntity(
+                    id = addressHistory.id.value,
+                    providerId = addressHistory.providerId.value,
+                    providerName = addressHistory.providerId.value.toString(),
+                    timestampEpochMs = addressHistory.timestamp.toEpochMilliseconds(),
+                    ipAddress = addressHistory.address.asRoomJson(),
+                    canonicalAddress = addressHistory.address.toString(),
+                    transports = addressHistory.transports,
+                ),
+            )
+        return AddressHistoryId(id)
     }
 
     override fun close() {
@@ -118,7 +119,7 @@ private fun SearchQuery.toSqlAddressPattern(): String? {
 
 private fun AddressHistoryEntity.toAddressHistory() =
     AddressHistory(
-        id = AddressHistoryId(uuid),
+        id = AddressHistoryId(id),
         timestamp = Instant.fromEpochMilliseconds(timestampEpochMs),
         address = ipAddress.value,
         transports = transports,

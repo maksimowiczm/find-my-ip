@@ -8,8 +8,7 @@ import kotlin.uuid.Uuid
 
 @Entity(tableName = "AddressHistory")
 data class AddressHistoryEntity(
-    @PrimaryKey(autoGenerate = true) val sqliteId: Long = 0,
-    val uuid: Uuid,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val providerId: Uuid,
     val providerName: String,
     val timestampEpochMs: Long,

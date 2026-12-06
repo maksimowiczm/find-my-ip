@@ -228,7 +228,7 @@ internal class HomeViewModel(
 
     private fun AddressHistory.toIpAddressEntry(providerName: String?): IpAddressEntry =
         IpAddressEntry(
-            uniqueId = id.uuid.toString(),
+            uniqueId = id.value.toString(),
             timestamp = timestamp.toLocalDateTime(TimeZone.currentSystemDefault()),
             address = address,
             transports = transports.prioritizePhysical(),

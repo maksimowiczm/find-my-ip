@@ -16,12 +16,12 @@ interface AddressHistoryDao {
         SELECT * FROM (
             SELECT *, ROW_NUMBER() OVER (
                 PARTITION BY providerId
-                ORDER BY timestampEpochMs DESC, sqliteId DESC
+                ORDER BY timestampEpochMs DESC, id DESC
             ) AS rn
             FROM AddressHistory
         )
         WHERE rn <= :limitPerProvider
-        ORDER BY timestampEpochMs DESC, sqliteId DESC
+        ORDER BY timestampEpochMs DESC, id DESC
         """,
     )
     fun observeRecent(limitPerProvider: Int): Flow<List<AddressHistoryEntity>>
@@ -37,7 +37,7 @@ interface AddressHistoryDao {
           AND (:endExclusiveEpochMs IS NULL OR timestampEpochMs < :endExclusiveEpochMs)
           AND (:exactAddress IS NULL OR canonicalAddress = :exactAddress)
           AND (:addressPattern IS NULL OR canonicalAddress LIKE :addressPattern ESCAPE '\')
-        ORDER BY timestampEpochMs DESC, uuid DESC
+        ORDER BY timestampEpochMs DESC, id DESC
         """,
     )
     fun search(
@@ -51,20 +51,17 @@ interface AddressHistoryDao {
         addressPattern: String?,
     ): PagingSource<Int, AddressHistoryEntity>
 
-    @Insert suspend fun insert(entity: AddressHistoryEntity)
+    @Insert suspend fun insert(entity: AddressHistoryEntity): Long
 
     @Query(
         """
         SELECT * FROM AddressHistory
         WHERE providerId = :providerId
-        ORDER BY timestampEpochMs DESC, sqliteId DESC
+        ORDER BY timestampEpochMs DESC, id DESC
         LIMIT 1
         """,
     )
     suspend fun getLatest(providerId: Uuid): AddressHistoryEntity?
 
-    @Transaction
-    suspend fun withWriteTransaction(block: suspend () -> Unit) {
-        block()
-    }
+    @Transaction suspend fun <T> withWriteTransaction(block: suspend () -> T): T = block()
 }
