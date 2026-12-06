@@ -8,7 +8,7 @@ import com.maksimowiczm.core.preferences.UserPreferenceProvider
 import com.maksimowiczm.core.preferences.UserPreferences
 import kotlinx.coroutines.flow.map
 
-abstract class DataStoreProvider<T : UserPreferences>(
+abstract class UserPreferencesDataStoreProvider<T : UserPreferences>(
     private val dataStore: DataStore<Preferences>,
 ) : UserPreferenceProvider<T> {
     protected abstract fun Preferences.map(): T

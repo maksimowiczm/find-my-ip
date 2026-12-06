@@ -17,6 +17,7 @@ dependencies:
   - $ktor.client.contentNegotiation
   - $ktor.client.core
   - $ktor.serialization.kotlinx.json
+  - $libs.androidx.datastore.preferences
   - $libs.androidx.lifecycle.runtime.compose
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.viewmodel.navigation3
