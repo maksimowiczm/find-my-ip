@@ -1,4 +1,5 @@
 <resources>
+    <string name="headline_notifications">Powiadomienia</string>
     <string name="headline_language">Język</string>
     <string name="headline_find_my_ip">Find My IP</string>
     <string name="headline_settings">Ustawienia</string>
@@ -30,11 +31,17 @@
     <string name="action_choose_transport">Wybierz transport</string>
     <string name="action_choose_provider">Wybierz dostawcę</string>
     <string name="action_fill_search_query">Wprowadź zapytanie</string>
+    <string name="action_notify_on_ip_change">Powiadamiaj o zmianie IP</string>
     <string name="action_delete">Usuń</string>
     <string name="action_add_custom_provider">Dodaj niestandardowego dostawcę</string>
 
     <string name="question_delete_provider">Usunąć dostawcę?</string>
 
+    <string name="headline_permission_required">Wymagane uprawnienie</string>
+
+    <string name="message_notifications_not_allowed">Nie zezwolono na powiadomienia</string>
+    <string name="message_notifications_description">Wybierz, które transporty i dostawcy wyzwalają powiadomienia o zmianie adresu IP</string>
+    <string name="message_notification_permission_required">Zezwolenie na powiadomienia jest wymagane, aby powiadamiać Cię o zmianie adresu IP. Włącz je w ustawieniach aplikacji.</string>
     <string name="message_ip_address_copied">Skopiowano adres IP</string>
     <string name="message_delete_provider_description">Dostawca zostanie trwale usunięty. Wszystkie jego wpisy pozostaną w bazie danych</string>
     <string name="message_no_ip_addresses_found">Nie znaleziono adresów IP</string>

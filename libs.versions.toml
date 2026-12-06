@@ -5,6 +5,7 @@ androidx-datastore = "1.3.0"
 androidx-lifecycle = "2.11.0"
 androidx-paging = "3.5.3"
 androidx-room = "3.0.3"
+google-accompanist = "0.37.3"
 ibm-icu4j = "79.1"
 jetbrains-navigation3 = "1.2.0"
 koin = "4.2.2"
@@ -17,7 +18,7 @@ sqliteBundled = "2.7.1"
 vinceglb-filekit = "0.17.1"
 
 [libraries]
-androidx-appcompat = {module ="androidx.appcompat:appcompat", version.ref = "androidx-appcompat"}
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "androidx-datastore" }
@@ -29,6 +30,7 @@ androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref
 androidx-room-paging = { module = "androidx.room3:room3-paging", version.ref = "androidx-room" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "androidx-room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqliteBundled" }
+google-accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "google-accompanist" }
 ibm-icu4j = { module = "com.ibm.icu:icu4j", version.ref = "ibm-icu4j" }
 insert-koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 insert-koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }

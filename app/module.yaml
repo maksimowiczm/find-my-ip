@@ -36,6 +36,7 @@ dependencies:
 dependencies@android:
   - $compose.uiTooling
   - $ktor.client.okhttp
+  - $libs.google.accompanist.permissions
 
 dependencies@jvm:
   - $ktor.client.cio
