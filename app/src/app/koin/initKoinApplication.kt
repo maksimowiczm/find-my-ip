@@ -66,4 +66,9 @@ private val appModule = module {
             FileKit.databasesDir.resolve(DATASTORE_NAME).path.toPath()
         }
     }
+    factory {
+        val providers = getAll<UserPreferenceProvider<*>>()
+        UserPreferencesRepositoryImpl(*providers.toTypedArray())
+    }
+        .bind<UserPreferencesRepository>()
 }
