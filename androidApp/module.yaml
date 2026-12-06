@@ -19,6 +19,7 @@ settings:
         dependency: $libs.insert.koin.compiler
     freeCompilerArgs:
       - -Xskip-prerelease-check
+      - -Xreturn-value-checker=check
   compose: enabled
   android:
     namespace: com.maksimowiczm.findmyip

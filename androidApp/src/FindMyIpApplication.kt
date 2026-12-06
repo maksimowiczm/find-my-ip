@@ -1,6 +1,7 @@
 package com.maksimowiczm.findmyip.app
 
 import android.app.Application
+import com.maksimowiczm.core.event.EventHandler
 import com.maksimowiczm.core.event.koin.startEventHandlers
 import com.maksimowiczm.findmyip.app.koin.appModule
 import com.maksimowiczm.findmyip.app.koin.recordAppLaunch
@@ -14,7 +15,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
+import org.koin.dsl.bind
 import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 class FindMyIpApplication : Application() {
     private val coroutineScope =
@@ -27,7 +31,15 @@ class FindMyIpApplication : Application() {
 
         val koinApplication = koinApplication {
             androidContext(this@FindMyIpApplication)
-            modules(coreModule, appModule, capabilitiesModule, featuresModule)
+            modules(
+                coreModule,
+                appModule,
+                capabilitiesModule,
+                featuresModule,
+                module {
+                    single<AddressChangedNotifier>().bind<EventHandler>()
+                },
+            )
         }
         startKoin(koinApplication)
 

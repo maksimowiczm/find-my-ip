@@ -69,4 +69,8 @@
     <string name="error_required">Required</string>
     <string name="error_unsupported_json_path">Unsupported JSON path</string>
     <string name="error_failed_to_fetch">Failed to fetch</string>
+
+    <string name="notification_channel_address_changes">IP address changes</string>
+    <string name="notification_title_address_changed">IP address changed</string>
+    <string name="notification_message_address_changed">%1$s — %2$s</string>
 </resources>
