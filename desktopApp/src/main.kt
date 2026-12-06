@@ -4,9 +4,12 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.maksimowiczm.core.compose.utility.DateFormatterImpl
 import com.maksimowiczm.core.event.koin.startEventHandlers
-import com.maksimowiczm.findmyip.app.koin.initKoinApplication
+import com.maksimowiczm.findmyip.app.koin.appModule
 import com.maksimowiczm.findmyip.app.koin.recordAppLaunch
+import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
 import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
+import com.maksimowiczm.findmyip.core.coreModule
+import com.maksimowiczm.findmyip.features.featuresModule
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -21,8 +24,8 @@ fun main() {
     val coroutineScope =
         CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineName("DesktopApp"))
 
-    val koin = initKoinApplication()
-    startKoin(koin)
+    val koin = startKoin { modules(coreModule, appModule, capabilitiesModule, featuresModule) }
+
     context(coroutineScope) { koin.startEventHandlers() }
     coroutineScope.launch { koin.recordAppLaunch(BuildConfig.VERSION_NAME) }
 

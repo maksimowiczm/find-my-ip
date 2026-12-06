@@ -3,9 +3,12 @@ package com.maksimowiczm.findmyip.app
 import androidx.compose.ui.window.ComposeUIViewController
 import com.maksimowiczm.core.compose.utility.DateFormatterImpl
 import com.maksimowiczm.core.event.koin.startEventHandlers
-import com.maksimowiczm.findmyip.app.koin.initKoinApplication
+import com.maksimowiczm.findmyip.app.koin.appModule
 import com.maksimowiczm.findmyip.app.koin.recordAppLaunch
+import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
 import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
+import com.maksimowiczm.findmyip.core.coreModule
+import com.maksimowiczm.findmyip.features.featuresModule
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +24,7 @@ private val coroutineScope by
     }
 
 fun startDependencyInjection() {
-    val koin = initKoinApplication()
-    startKoin(koin)
+    val koin = startKoin { modules(coreModule, appModule, capabilitiesModule, featuresModule) }
     context(coroutineScope) { koin.startEventHandlers() }
 
     coroutineScope.launch {
