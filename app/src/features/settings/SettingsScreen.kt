@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -25,6 +27,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,25 +37,67 @@ import com.maksimowiczm.core.compose.icons.outlined.ArrowBack
 import com.maksimowiczm.core.compose.icons.outlined.Cloud
 import com.maksimowiczm.core.compose.icons.outlined.Code
 import com.maksimowiczm.core.compose.icons.outlined.Language
+import com.maksimowiczm.core.compose.icons.outlined.Notifications
 import com.maksimowiczm.core.compose.icons.outlined.PrivacyTip
 import com.maksimowiczm.core.compose.icons.outlined.VolunteerActivism
-import com.maksimowiczm.findmyip.capabilities.config.FindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.config.LocalFindMyIpConfig
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+private data class SettingItem(
+    val icon: ImageVector,
+    val title: StringResource,
+    val onClick: () -> Unit,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
     onProvider: () -> Unit,
+    onNotifications: (() -> Unit)?,
+    onLanguage: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val config = LocalFindMyIpConfig.current
     val uriHandler = LocalUriHandler.current
-    val openLanguageSettings = rememberOpenLanguageSettings()
-    val itemCount = if (openLanguageSettings != null) 4 else 3
+
+    val settingItems =
+        remember(onNotifications, onLanguage, config, uriHandler) {
+            listOfNotNull(
+                SettingItem(
+                    icon = Icons.Outlined.Cloud,
+                    title = Res.string.headline_provider,
+                    onClick = onProvider,
+                ),
+                onNotifications?.let {
+                    SettingItem(
+                        icon = Icons.Outlined.Notifications,
+                        title = Res.string.headline_notifications,
+                        onClick = it,
+                    )
+                },
+                onLanguage?.let {
+                    SettingItem(
+                        icon = Icons.Outlined.Language,
+                        title = Res.string.headline_language,
+                        onClick = it,
+                    )
+                },
+                SettingItem(
+                    icon = Icons.Outlined.PrivacyTip,
+                    title = Res.string.headline_privacy_policy,
+                    onClick = { uriHandler.openUri(config.privacyPolicyUri) },
+                ),
+                SettingItem(
+                    icon = Icons.Outlined.Code,
+                    title = Res.string.headline_source_code,
+                    onClick = { uriHandler.openUri(config.sourceCodeUri) },
+                ),
+            )
+        }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -83,7 +128,6 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
                 Button(
@@ -120,6 +164,7 @@ fun SettingsScreen(
                     }
                 }
             }
+            item { Spacer(Modifier.height(16.dp)) }
             item {
                 AnimatedWavyLine(
                     color = MaterialTheme.colorScheme.primary,
@@ -127,86 +172,30 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().height(16.dp),
                 )
             }
-            item {
-                Column(
+            item { Spacer(Modifier.height(16.dp)) }
+            itemsIndexed(settingItems) { index, item ->
+                SegmentedListItem(
+                    onClick = item.onClick,
+                    shapes =
+                        ListItemDefaults.segmentedShapes(
+                            index = index,
+                            count = settingItems.size,
+                        ),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    colors =
+                        ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    leadingContent = {
+                        Icon(
+                            item.icon,
+                            contentDescription = null,
+                        )
+                    },
                 ) {
-                    SegmentedListItem(
-                        onClick = onProvider,
-                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = itemCount),
-                        colors =
-                            ListItemDefaults.segmentedColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            ),
-                        leadingContent = {
-                            Icon(
-                                Icons.Outlined.Cloud,
-                                contentDescription = null,
-                            )
-                        },
-                    ) {
-                        Text(stringResource(Res.string.headline_provider))
-                    }
-                    if (openLanguageSettings != null) {
-                        SegmentedListItem(
-                            onClick = openLanguageSettings,
-                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = itemCount),
-                            colors =
-                                ListItemDefaults.segmentedColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
-                            leadingContent = {
-                                Icon(
-                                    Icons.Outlined.Language,
-                                    contentDescription = null,
-                                )
-                            },
-                        ) {
-                            Text(stringResource(Res.string.headline_language))
-                        }
-                    }
-                    SegmentedListItem(
-                        onClick = { uriHandler.openUri(config.privacyPolicyUri) },
-                        shapes =
-                            ListItemDefaults.segmentedShapes(
-                                index = itemCount - 2,
-                                count = itemCount,
-                            ),
-                        colors =
-                            ListItemDefaults.segmentedColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            ),
-                        leadingContent = {
-                            Icon(
-                                Icons.Outlined.PrivacyTip,
-                                contentDescription = null,
-                            )
-                        },
-                    ) {
-                        Text(stringResource(Res.string.headline_privacy_policy))
-                    }
-                    SegmentedListItem(
-                        onClick = { uriHandler.openUri(config.sourceCodeUri) },
-                        shapes =
-                            ListItemDefaults.segmentedShapes(
-                                index = itemCount - 1,
-                                count = itemCount,
-                            ),
-                        colors =
-                            ListItemDefaults.segmentedColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            ),
-                        leadingContent = {
-                            Icon(
-                                Icons.Outlined.Code,
-                                contentDescription = null,
-                            )
-                        },
-                    ) {
-                        Text(stringResource(Res.string.headline_source_code))
-                    }
+                    Text(stringResource(item.title))
                 }
+                if (index != settingItems.lastIndex) Spacer(Modifier.height(2.dp))
             }
         }
     }
@@ -216,8 +205,11 @@ fun SettingsScreen(
 @Composable
 private fun SettingsScreenPreview() {
     FindMyIpTheme {
-        CompositionLocalProvider(LocalFindMyIpConfig provides FindMyIpConfig()) {
-            SettingsScreen(onBack = {}, onProvider = {})
-        }
+        SettingsScreen(
+            onBack = {},
+            onProvider = {},
+            onNotifications = {},
+            onLanguage = {},
+        )
     }
 }
