@@ -5,7 +5,6 @@ import android.icu.text.DateIntervalFormat
 import android.icu.util.DateInterval
 import android.icu.util.ULocale
 import android.text.format.DateFormat
-import androidx.appcompat.app.AppCompatDelegate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.datetime.LocalDate
