@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.connection.infrastrcture
+package com.maksimowiczm.findmyip.core.connection.infrastructure
 
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver

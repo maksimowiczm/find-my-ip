@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.connection.infrastrcture
+package com.maksimowiczm.findmyip.core.connection.infrastructure
 
 import android.Manifest
 import android.content.Context

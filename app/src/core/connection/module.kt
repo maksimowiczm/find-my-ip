@@ -2,7 +2,7 @@ package com.maksimowiczm.findmyip.core.connection
 
 import com.maksimowiczm.findmyip.core.connection.application.ConnectionRecordService
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
-import com.maksimowiczm.findmyip.core.connection.infrastrcture.PlatformTransportsObserver
+import com.maksimowiczm.findmyip.core.connection.infrastructure.PlatformTransportsObserver
 import org.koin.core.definition.KoinDefinition
 import org.koin.core.module.Module
 import org.koin.dsl.bind
