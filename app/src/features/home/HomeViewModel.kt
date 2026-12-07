@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
+import com.maksimowiczm.findmyip.capabilities.monitoring.GetProviderIpAddressUseCase
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory

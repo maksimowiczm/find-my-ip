@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.features.home
+package com.maksimowiczm.findmyip.capabilities.monitoring
 
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.common.domain.Transport
