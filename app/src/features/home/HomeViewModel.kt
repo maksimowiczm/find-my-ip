@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import com.maksimowiczm.findmyip.capabilities.monitoring.GetProviderIpAddressUseCase
+import com.maksimowiczm.findmyip.capabilities.monitoring.RefreshProvidersUseCase
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
@@ -14,22 +15,14 @@ import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -37,7 +30,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -45,16 +37,12 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
 internal class HomeViewModel(
-    private val providerReadModel: ProviderReadModel,
-    private val getProviderIpAddressUseCase: GetProviderIpAddressUseCase,
+    private val refreshProvidersUseCase: RefreshProvidersUseCase,
+    providerReadModel: ProviderReadModel,
     historyRepository: HistoryRepository,
     transportsObserver: TransportsObserver,
     private val searchQueryParser: SearchQueryParser,
 ) : ViewModel() {
-    private companion object {
-        private val TIMEOUT: Duration = 60.seconds
-    }
-
     private val isRefreshing = MutableStateFlow(false)
     private val current = MutableStateFlow<Map<ProviderId, CurrentIpAddressEntry>>(emptyMap())
     private val searchFilter = MutableStateFlow(SearchFilter())
@@ -141,58 +129,33 @@ internal class HomeViewModel(
     fun refresh() {
         viewModelScope.launch {
             isRefreshing.value = true
-            val providers = providerReadModel.observeAll().first().filter { it.isActive }
-
             try {
-                val jobs = providers.map { provider ->
-                    async {
-                        try {
-                            withTimeout(TIMEOUT) {
-                                delay(200.milliseconds)
-                                when (val result = getProviderIpAddressUseCase.get(provider.id)) {
-                                    GetProviderIpAddressUseCase.Result.ProviderNotFound -> null
-                                    is GetProviderIpAddressUseCase.Result.ProviderStrategyError ->
-                                        provider.id to
-                                            CurrentIpAddressEntry.Error(
-                                                uniqueId = provider.id.value.toString(),
-                                                provider = provider.name,
-                                                stackTrace = result.throwable.stackTraceToString(),
-                                            )
+                current.value =
+                    refreshProvidersUseCase.refresh(5.seconds).associate { result ->
+                        val provider = result.providerId
+                        provider to
+                            when (result) {
+                                is GetProviderIpAddressUseCase.Result.Error ->
+                                    CurrentIpAddressEntry.Error(
+                                        uniqueId = provider.value.toString(),
+                                        provider = result.providerName,
+                                        stackTrace = result.throwable.stackTraceToString(),
+                                    )
 
-                                    is GetProviderIpAddressUseCase.Result.Success ->
-                                        provider.id to
-                                            CurrentIpAddressEntry.Success(
-                                                uniqueId = provider.id.value.toString(),
-                                                provider = result.providerName,
-                                                timestamp =
-                                                    result.timestamp.toLocalDateTime(
-                                                        TimeZone.currentSystemDefault(),
-                                                    ),
-                                                address = result.ipAddress,
-                                                transports = result.transports.prioritizePhysical(),
-                                            )
+                                is GetProviderIpAddressUseCase.Result.Success -> {
+                                    CurrentIpAddressEntry.Success(
+                                        uniqueId = provider.value.toString(),
+                                        provider = result.providerName,
+                                        timestamp =
+                                            result.timestamp.toLocalDateTime(
+                                                TimeZone.currentSystemDefault(),
+                                            ),
+                                        address = result.ipAddress,
+                                        transports = result.transports.prioritizePhysical(),
+                                    )
                                 }
                             }
-                        } catch (e: TimeoutCancellationException) {
-                            provider.id to
-                                CurrentIpAddressEntry.Error(
-                                    uniqueId = provider.id.value.toString(),
-                                    provider = provider.name,
-                                    stackTrace = e.stackTraceToString(),
-                                )
-                        } catch (e: Throwable) {
-                            if (e is CancellationException) throw e
-                            provider.id to
-                                CurrentIpAddressEntry.Error(
-                                    uniqueId = provider.id.value.toString(),
-                                    provider = provider.name,
-                                    stackTrace = e.stackTraceToString(),
-                                )
-                        }
                     }
-                }
-                val results = jobs.awaitAll()
-                current.value = results.filterNotNull().toMap()
             } finally {
                 isRefreshing.value = false
             }

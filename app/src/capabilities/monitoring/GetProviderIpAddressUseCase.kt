@@ -6,66 +6,72 @@ import com.maksimowiczm.findmyip.core.connection.application.ConnectionRecordSer
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordCommand
 import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordId
 import com.maksimowiczm.findmyip.core.connection.domain.TransportsObserver
-import com.maksimowiczm.findmyip.core.provider.application.ProviderService
+import com.maksimowiczm.findmyip.core.provider.domain.Provider
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderStrategyExecutor
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 
 class GetProviderIpAddressUseCase(
     private val connectionRecordService: ConnectionRecordService,
-    private val providerService: ProviderService,
     private val transportsObserver: TransportsObserver,
     private val providerStrategyExecutor: ProviderStrategyExecutor,
     private val clock: Clock = Clock.System,
 ) {
     sealed interface Result {
-        data object ProviderNotFound : Result
-
-        data class ProviderStrategyError(val throwable: Throwable) : Result
+        val providerId: ProviderId
+        val providerName: String
 
         data class Success(
-            val providerName: String,
+            override val providerId: ProviderId,
+            override val providerName: String,
             val timestamp: Instant,
             val ipAddress: IpAddress,
             val transports: Set<Transport>,
         ) : Result
+
+        data class Error(
+            override val providerId: ProviderId,
+            override val providerName: String,
+            val throwable: Throwable,
+        ) : Result
     }
 
-    suspend fun get(providerId: ProviderId): Result {
-        val provider = providerService.observe(providerId).first() ?: return Result.ProviderNotFound
-
+    suspend fun get(provider: Provider, timeout: Duration? = null): Result {
         val timestamp = clock.now()
         val transports = transportsObserver.observe().first()
-        val ipAddress =
-            try {
-                providerStrategyExecutor.execute(provider.strategy)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                return Result.ProviderStrategyError(throwable = e)
-            }
 
-        val id = ConnectionRecordId()
-        connectionRecordService.handle(
-            id = id,
-            command =
-                ConnectionRecordCommand.Record(
-                    id = id,
-                    ipAddress = ipAddress,
-                    transports = transports,
-                    providerId = provider.id,
-                    timestamp = timestamp,
-                ),
-        )
+        return try {
+            val ipAddress =
+                if (timeout != null)
+                    withTimeout(timeout) { providerStrategyExecutor.execute(provider.strategy) }
+                else providerStrategyExecutor.execute(provider.strategy)
 
-        return Result.Success(
-            providerName = provider.name,
-            timestamp = timestamp,
-            ipAddress = ipAddress,
-            transports = transports,
-        )
+            val id = ConnectionRecordId()
+            connectionRecordService.handle(
+                id = id,
+                command =
+                    ConnectionRecordCommand.Record(
+                        id = id,
+                        ipAddress = ipAddress,
+                        transports = transports,
+                        providerId = provider.id,
+                        timestamp = timestamp,
+                    ),
+            )
+
+            Result.Success(provider.id, provider.name, timestamp, ipAddress, transports)
+        } catch (e: TimeoutCancellationException) {
+            Result.Error(provider.id, provider.name, e) // our timeout, report it
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.Error(provider.id, provider.name, e)
+        }
     }
 }

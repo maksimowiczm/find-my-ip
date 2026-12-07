@@ -5,4 +5,5 @@ import org.koin.plugin.module.dsl.factory
 
 internal fun Module.monitoring() {
     factory<GetProviderIpAddressUseCase>()
+    factory<RefreshProvidersUseCase>()
 }
