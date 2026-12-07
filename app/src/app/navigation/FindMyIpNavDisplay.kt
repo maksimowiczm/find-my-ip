@@ -44,6 +44,7 @@ internal fun FindMyIpNavDisplay(
                             backStack.add(ProviderList)
                         },
                         onNotifications = onNotifications(backStack),
+                        onMonitoring = onMonitoring(backStack),
                         onLanguage = onLanguage(backStack),
                     )
                 }
@@ -78,5 +79,7 @@ internal expect fun EntryProviderScope<FindMyIpNavKey>.platformEntries(
 
 @Composable
 internal expect fun onNotifications(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)?
+
+@Composable internal expect fun onMonitoring(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)?
 
 @Composable internal expect fun onLanguage(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)?

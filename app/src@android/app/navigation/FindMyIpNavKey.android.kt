@@ -9,3 +9,5 @@ internal actual sealed interface FindMyIpNavKey : NavKey {
 }
 
 @Serializable internal data object Notifications : FindMyIpNavKey
+
+@Serializable internal data object Monitoring : FindMyIpNavKey

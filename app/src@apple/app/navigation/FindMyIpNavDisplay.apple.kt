@@ -12,4 +12,7 @@ internal actual fun EntryProviderScope<FindMyIpNavKey>.platformEntries(
 internal actual fun onNotifications(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)? = null
 
 @Composable
+internal actual fun onMonitoring(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)? = null
+
+@Composable
 internal actual fun onLanguage(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)? = null

@@ -36,6 +36,7 @@ import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.ArrowBack
 import com.maksimowiczm.core.compose.icons.outlined.Cloud
 import com.maksimowiczm.core.compose.icons.outlined.Code
+import com.maksimowiczm.core.compose.icons.outlined.Engineering
 import com.maksimowiczm.core.compose.icons.outlined.Language
 import com.maksimowiczm.core.compose.icons.outlined.Notifications
 import com.maksimowiczm.core.compose.icons.outlined.PrivacyTip
@@ -58,6 +59,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onProvider: () -> Unit,
     onNotifications: (() -> Unit)?,
+    onMonitoring: (() -> Unit)?,
     onLanguage: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -65,13 +67,20 @@ fun SettingsScreen(
     val uriHandler = LocalUriHandler.current
 
     val settingItems =
-        remember(onNotifications, onLanguage, config, uriHandler) {
+        remember(onNotifications, onMonitoring, onLanguage, config, uriHandler) {
             listOfNotNull(
                 SettingItem(
                     icon = Icons.Outlined.Cloud,
                     title = Res.string.headline_provider,
                     onClick = onProvider,
                 ),
+                onMonitoring?.let {
+                    SettingItem(
+                        icon = Icons.Outlined.Engineering,
+                        title = Res.string.headline_background_monitoring,
+                        onClick = it,
+                    )
+                },
                 onNotifications?.let {
                     SettingItem(
                         icon = Icons.Outlined.Notifications,
@@ -209,6 +218,7 @@ private fun SettingsScreenPreview() {
             onBack = {},
             onProvider = {},
             onNotifications = {},
+            onMonitoring = {},
             onLanguage = {},
         )
     }

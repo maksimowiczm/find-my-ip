@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
+import com.maksimowiczm.findmyip.features.monitoring.ui.MonitoringScreen
 import com.maksimowiczm.findmyip.features.notifications.NotificationScreen
 
 internal actual fun EntryProviderScope<FindMyIpNavKey>.platformEntries(
@@ -20,11 +21,23 @@ internal actual fun EntryProviderScope<FindMyIpNavKey>.platformEntries(
             },
         )
     }
+    entry<Monitoring> {
+        MonitoringScreen(
+            onBack = {
+                if (backStack.lastOrNull() is Monitoring) backStack.removeLastOrNull()
+            },
+        )
+    }
 }
 
 @Composable
 internal actual fun onNotifications(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)? = {
     backStack.add(Notifications)
+}
+
+@Composable
+internal actual fun onMonitoring(backStack: NavBackStack<FindMyIpNavKey>): (() -> Unit)? = {
+    backStack.add(Monitoring)
 }
 
 @Composable
