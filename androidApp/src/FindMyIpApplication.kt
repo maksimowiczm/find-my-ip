@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.dsl.bind
 import org.koin.dsl.koinApplication
@@ -31,6 +32,7 @@ class FindMyIpApplication : Application() {
 
         val koinApplication = koinApplication {
             androidContext(this@FindMyIpApplication)
+            workManagerFactory()
             modules(
                 coreModule,
                 appModule,

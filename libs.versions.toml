@@ -5,6 +5,7 @@ androidx-datastore = "1.3.0"
 androidx-lifecycle = "2.11.0"
 androidx-paging = "3.5.3"
 androidx-room = "3.0.3"
+androidx-work = "2.12.0"
 google-accompanist = "0.37.3"
 ibm-icu4j = "79.1"
 jetbrains-navigation3 = "1.2.0"
@@ -30,9 +31,11 @@ androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref
 androidx-room-paging = { module = "androidx.room3:room3-paging", version.ref = "androidx-room" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "androidx-room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqliteBundled" }
+androidx-work = { module = "androidx.work:work-runtime", version.ref = "androidx-work" }
 google-accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "google-accompanist" }
 ibm-icu4j = { module = "com.ibm.icu:icu4j", version.ref = "ibm-icu4j" }
 insert-koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+insert-koin-androidx-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koin" }
 insert-koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 insert-koin-composeViewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 insert-koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }

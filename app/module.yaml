@@ -36,7 +36,10 @@ dependencies:
 dependencies@android:
   - $compose.uiTooling
   - $ktor.client.okhttp
+  - $libs.androidx.work
   - $libs.google.accompanist.permissions
+  - $libs.insert.koin.android
+  - $libs.insert.koin.androidx.workmanager
 
 dependencies@jvm:
   - $ktor.client.cio
