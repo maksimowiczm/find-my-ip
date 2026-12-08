@@ -9,6 +9,7 @@ import com.maksimowiczm.findmyip.core.coreModule
 import com.maksimowiczm.findmyip.core.notifications.infrastructure.AndroidChannelIdProvider
 import com.maksimowiczm.findmyip.core.notifications.infrastructure.AndroidNotificationIconProvider
 import com.maksimowiczm.findmyip.features.featuresModule
+import com.maksimowiczm.findmyip.features.monitoring.infrastructure.MonitoringNotificationDefaultsProvider
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
+import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -47,6 +49,8 @@ class FindMyIpApplication : Application() {
                                 AndroidChannelIdProvider::class,
                             ),
                         )
+                    factory<MonitoringNotificationDefaults>()
+                        .bind<MonitoringNotificationDefaultsProvider>()
                 },
             )
         }

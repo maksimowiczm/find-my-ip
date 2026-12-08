@@ -5,6 +5,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 internal data class MonitoringUiState(
+    val isBackgroundServiceEnabled: Boolean = false,
     val isPeriodicChecksEnabled: Boolean = false,
     val periodicCheckInterval: Duration = 15.minutes,
 ) {

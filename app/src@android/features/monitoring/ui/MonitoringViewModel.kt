@@ -2,6 +2,8 @@ package com.maksimowiczm.findmyip.features.monitoring.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.maksimowiczm.findmyip.features.monitoring.domain.BackgroundServiceScheduler
+import com.maksimowiczm.findmyip.features.monitoring.domain.BackgroundServiceStatus
 import com.maksimowiczm.findmyip.features.monitoring.domain.PeriodicWorkSchedule
 import com.maksimowiczm.findmyip.features.monitoring.domain.PeriodicWorkScheduler
 import kotlin.time.Duration
@@ -12,6 +14,7 @@ import kotlinx.coroutines.launch
 
 internal class MonitoringViewModel(
     private val periodicWorkScheduler: PeriodicWorkScheduler,
+    private val backgroundServiceScheduler: BackgroundServiceScheduler,
 ) : ViewModel() {
     val uiState: StateFlow<MonitoringUiState>
         field = MutableStateFlow(MonitoringUiState())
@@ -33,6 +36,27 @@ internal class MonitoringViewModel(
                     }
                 }
             }
+        }
+
+        viewModelScope.launch {
+            backgroundServiceScheduler.status.collect { status ->
+                when (status) {
+                    BackgroundServiceStatus.Disabled -> {
+                        uiState.update { it.copy(isBackgroundServiceEnabled = false) }
+                    }
+                    BackgroundServiceStatus.Active -> {
+                        uiState.update { it.copy(isBackgroundServiceEnabled = true) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun toggleBackgroundService(enabled: Boolean) {
+        viewModelScope.launch {
+            val status =
+                if (enabled) BackgroundServiceStatus.Active else BackgroundServiceStatus.Disabled
+            backgroundServiceScheduler.schedule(status)
         }
     }
 

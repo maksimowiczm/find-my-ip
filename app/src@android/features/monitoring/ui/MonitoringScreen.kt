@@ -53,6 +53,7 @@ internal fun MonitoringScreen(
     MonitoringScreen(
         uiState = uiState,
         onBack = onBack,
+        onToggleBackgroundService = viewModel::toggleBackgroundService,
         onTogglePeriodicChecks = viewModel::togglePeriodicChecks,
         onSetPeriodicCheckInterval = viewModel::setPeriodicCheckInterval,
         modifier = modifier,
@@ -64,6 +65,7 @@ internal fun MonitoringScreen(
 private fun MonitoringScreen(
     uiState: MonitoringUiState,
     onBack: () -> Unit,
+    onToggleBackgroundService: (Boolean) -> Unit,
     onTogglePeriodicChecks: (Boolean) -> Unit,
     onSetPeriodicCheckInterval: (Duration) -> Unit,
     modifier: Modifier = Modifier,
@@ -97,7 +99,43 @@ private fun MonitoringScreen(
         LazyColumn(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).fillMaxWidth(),
             contentPadding = contentPadding.add(vertical = 8.dp, horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            item {
+                SegmentedListItem(
+                    selected = uiState.isBackgroundServiceEnabled,
+                    onClick = { onToggleBackgroundService(!uiState.isBackgroundServiceEnabled) },
+                    shapes =
+                        ListItemDefaults.segmentedShapes(
+                            index = 0,
+                            count = 2,
+                        ),
+                    colors =
+                        ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    content = {
+                        Text(stringResource(Res.string.headline_always_on))
+                    },
+                    supportingContent = {
+                        Text(stringResource(Res.string.description_always_on))
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = uiState.isBackgroundServiceEnabled,
+                            onCheckedChange = null,
+                            thumbContent = {
+                                Icon(
+                                    if (uiState.isBackgroundServiceEnabled) Icons.Outlined.Check
+                                    else Icons.Outlined.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                            },
+                        )
+                    },
+                )
+            }
             item {
                 SegmentedListItem(
                     selected = uiState.isPeriodicChecksEnabled,
@@ -105,7 +143,7 @@ private fun MonitoringScreen(
                     shapes =
                         ListItemDefaults.segmentedShapes(
                             index = 1,
-                            count = 1,
+                            count = 2,
                         ),
                     colors =
                         ListItemDefaults.segmentedColors(
@@ -184,8 +222,13 @@ private fun MonitoringScreen(
 private fun MonitoringScreenDisabledPreview() {
     FindMyIpTheme {
         MonitoringScreen(
-            uiState = MonitoringUiState(isPeriodicChecksEnabled = false),
+            uiState =
+                MonitoringUiState(
+                    isBackgroundServiceEnabled = false,
+                    isPeriodicChecksEnabled = false,
+                ),
             onBack = {},
+            onToggleBackgroundService = {},
             onTogglePeriodicChecks = {},
             onSetPeriodicCheckInterval = {},
         )
@@ -199,10 +242,12 @@ private fun MonitoringScreenEnabledPreview() {
         MonitoringScreen(
             uiState =
                 MonitoringUiState(
+                    isBackgroundServiceEnabled = true,
                     isPeriodicChecksEnabled = true,
                     periodicCheckInterval = 15.minutes,
                 ),
             onBack = {},
+            onToggleBackgroundService = {},
             onTogglePeriodicChecks = {},
             onSetPeriodicCheckInterval = {},
         )
