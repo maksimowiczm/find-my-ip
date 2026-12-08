@@ -22,11 +22,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -107,8 +107,11 @@ internal class HomeViewModel(
             )
 
     init {
-        transportsObserver.observe().onEach { refresh() }.launchIn(viewModelScope)
-        providerReadModel.observeAll().onEach { refresh() }.launchIn(viewModelScope)
+        viewModelScope.launch {
+            merge(transportsObserver.observe(), providerReadModel.observeAll()).collectLatest {
+                refresh()
+            }
+        }
     }
 
     fun updateSearchFilter(searchFilter: SearchFilter) {
