@@ -1,12 +1,13 @@
 package com.maksimowiczm.findmyip.app
 
 import android.app.Application
-import com.maksimowiczm.core.event.EventHandler
 import com.maksimowiczm.core.event.koin.startEventHandlers
 import com.maksimowiczm.findmyip.app.koin.appModule
 import com.maksimowiczm.findmyip.app.koin.recordAppLaunch
 import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
 import com.maksimowiczm.findmyip.core.coreModule
+import com.maksimowiczm.findmyip.core.notifications.infrastructure.AndroidChannelIdProvider
+import com.maksimowiczm.findmyip.core.notifications.infrastructure.AndroidNotificationIconProvider
 import com.maksimowiczm.findmyip.features.featuresModule
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -16,10 +17,10 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
-import org.koin.dsl.bind
+import org.koin.dsl.binds
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import org.koin.plugin.module.dsl.single
+import org.koin.plugin.module.dsl.factory
 
 class FindMyIpApplication : Application() {
     private val coroutineScope =
@@ -39,7 +40,13 @@ class FindMyIpApplication : Application() {
                 capabilitiesModule,
                 featuresModule,
                 module {
-                    single<AddressChangedNotifier>().bind<EventHandler>()
+                    factory<NotificationDefaultsProvider>()
+                        .binds(
+                            arrayOf(
+                                AndroidNotificationIconProvider::class,
+                                AndroidChannelIdProvider::class,
+                            ),
+                        )
                 },
             )
         }
