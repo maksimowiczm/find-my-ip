@@ -1,7 +1,6 @@
 package com.maksimowiczm.findmyip.core.provider
 
 import com.maksimowiczm.core.event.EventHandler
-import com.maksimowiczm.findmyip.core.provider.application.DefaultProviderSeeder
 import com.maksimowiczm.findmyip.core.provider.application.ProviderReadModel
 import com.maksimowiczm.findmyip.core.provider.application.ProviderService
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderStrategyExecutor
@@ -18,7 +17,6 @@ import org.koin.plugin.module.dsl.single
 internal fun Module.provider() {
     factory<ProviderService>()
 
-    single<DefaultProviderSeeder>().bind<EventHandler>()
     single<ProviderReadModelSynchronizer>().bind<EventHandler>()
     single<ProviderReadModel> { get<ProviderReadModelSynchronizer>() }
 

@@ -11,6 +11,7 @@ import com.maksimowiczm.core.event.room.RoomEventStore
 import com.maksimowiczm.core.preferences.UserPreferenceProvider
 import com.maksimowiczm.core.preferences.UserPreferencesRepository
 import com.maksimowiczm.core.preferences.UserPreferencesRepositoryImpl
+import com.maksimowiczm.findmyip.app.AppViewModel
 import com.maksimowiczm.findmyip.app.room.EventStoreDatabase
 import com.maksimowiczm.findmyip.app.room.EventStoreDatabase.Companion.buildDatabase
 import com.maksimowiczm.findmyip.app.room.ReadModelDatabase
@@ -27,6 +28,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.factory
 import org.koin.plugin.module.dsl.single
+import org.koin.plugin.module.dsl.viewModel
 
 private const val EVENT_STORE_DATABASE_NAME = "EventStore.db"
 private const val READ_MODEL_DATABASE_NAME = "ReadModel.db"
@@ -61,4 +63,6 @@ val appModule = module {
         UserPreferencesRepositoryImpl(*providers.toTypedArray())
     }
         .bind<UserPreferencesRepository>()
+
+    viewModel<AppViewModel>()
 }

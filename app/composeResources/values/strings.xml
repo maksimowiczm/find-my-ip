@@ -1,7 +1,8 @@
 <resources>
+    <string name="app_name">Find my IP</string>
+
     <string name="headline_notifications">Notifications</string>
     <string name="headline_language">Language</string>
-    <string name="headline_find_my_ip">Find My IP</string>
     <string name="headline_settings">Settings</string>
     <string name="headline_provider">Provider</string>
     <string name="headline_add_provider">Add provider</string>
@@ -48,6 +49,8 @@
     <string name="message_delete_provider_description">Provider will be permanently deleted. All its records stay in the database</string>
     <string name="message_no_ip_addresses_found">No IP addresses found</string>
     <string name="message_search_hint">Search</string>
+    <string name="message_privacy_description">This app is open-source and respects your privacy. All personal data stays on your device.</string>
+    <string name="action_agree_and_continue">Agree &amp; Continue</string>
 
     <string name="description_support_growth">Support the app's growth</string>
     <string name="description_supported_queries_help">You can search using an exact address, prefix, wildcard, CIDR subnet, or range.</string>

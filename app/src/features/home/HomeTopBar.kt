@@ -47,6 +47,7 @@ import com.maksimowiczm.core.compose.icons.outlined.ChevronBackward
 import com.maksimowiczm.core.compose.icons.outlined.Close
 import com.maksimowiczm.core.compose.icons.outlined.Menu
 import com.maksimowiczm.core.compose.icons.outlined.Search
+import com.maksimowiczm.findmyip.capabilities.brand.brand
 import com.maksimowiczm.findmyip.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -244,8 +245,9 @@ private fun SearchBarContent(
             ) {
                 if (it)
                     Text(
-                        text = stringResource(Res.string.headline_find_my_ip),
+                        text = stringResource(Res.string.app_name),
                         modifier = Modifier.wrapContentSize(),
+                        style = MaterialTheme.typography.brand.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 1,

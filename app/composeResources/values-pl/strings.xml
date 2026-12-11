@@ -46,6 +46,8 @@
     <string name="message_delete_provider_description">Dostawca zostanie trwale usunięty. Wszystkie jego wpisy pozostaną w bazie danych</string>
     <string name="message_no_ip_addresses_found">Nie znaleziono adresów IP</string>
     <string name="message_search_hint">Szukaj</string>
+    <string name="message_privacy_description">Ta aplikacja jest otwartoźródłowa i szanuje Twoją prywatność. Wszystkie dane osobowe pozostają na Twoim urządzeniu.</string>
+    <string name="action_agree_and_continue">Zgadzam się i kontynuuj</string>
 
     <string name="description_support_growth">Wspieraj rozwój aplikacji</string>
     <string name="description_supported_queries_help">Możesz wyszukiwać za pomocą dokładnego adresu, prefiksu, wieloznacznika, podsieci CIDR lub zakresu.</string>
