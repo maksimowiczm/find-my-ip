@@ -1,9 +1,14 @@
 package com.maksimowiczm.findmyip.features.onboarding
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
@@ -13,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,10 +36,11 @@ import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalAnimationApi::class)
 @Composable
 internal fun LandingScreen(
     onContinue: () -> Unit,
+    progress: (() -> Float)?,
     modifier: Modifier = Modifier,
 ) {
     val config = LocalFindMyIpConfig.current
@@ -44,15 +51,30 @@ internal fun LandingScreen(
         modifier = modifier,
         floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
-            Button(
-                onClick = onContinue,
-                shapes = ButtonDefaults.shapesFor(fabHeight),
-                contentPadding = ButtonDefaults.contentPaddingFor(fabHeight),
+            updateTransition(progress).Crossfade(
+                contentKey = { it != null },
             ) {
-                Text(
-                    text = stringResource(Res.string.action_agree_and_continue),
-                    style = ButtonDefaults.textStyleFor(fabHeight),
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(fabHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (it == null)
+                        Button(
+                            onClick = onContinue,
+                            shapes = ButtonDefaults.shapesFor(fabHeight),
+                            contentPadding = ButtonDefaults.contentPaddingFor(fabHeight),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.action_agree_and_continue),
+                                style = ButtonDefaults.textStyleFor(fabHeight),
+                            )
+                        }
+                    else
+                        LinearWavyProgressIndicator(
+                            progress = it,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                }
             }
         },
     ) { contentPadding ->
@@ -101,6 +123,20 @@ internal fun LandingScreen(
 @Composable
 private fun LandingScreenPreview() {
     FindMyIpTheme {
-        LandingScreen(onContinue = {})
+        LandingScreen(
+            onContinue = {},
+            progress = null,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun LandingScreenProgressPreview() {
+    FindMyIpTheme {
+        LandingScreen(
+            onContinue = {},
+            progress = { .67f },
+        )
     }
 }

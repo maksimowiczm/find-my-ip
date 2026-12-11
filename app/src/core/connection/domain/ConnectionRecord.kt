@@ -29,6 +29,22 @@ sealed interface ConnectionRecordCommand {
         val providerId: ProviderId,
         val timestamp: Instant,
     ) : ConnectionRecordCommand
+
+    data class ImportFindMyIp4(
+        val id: ConnectionRecordId,
+        val ipAddress: IpAddress,
+        val transport: Transport,
+        val providerId: ProviderId,
+        val timestamp: Instant,
+    ) : ConnectionRecordCommand
+
+    data class ImportFindMyIp5(
+        val id: ConnectionRecordId,
+        val ipAddress: IpAddress,
+        val transport: Transport,
+        val providerId: ProviderId,
+        val timestamp: Instant,
+    ) : ConnectionRecordCommand
 }
 
 @Serializable sealed interface ConnectionRecordEvent : DomainEvent
@@ -38,6 +54,24 @@ data class ConnectionRecordedEvent(
     val id: ConnectionRecordId,
     val ipAddress: IpAddress,
     val transports: Set<Transport>,
+    val providerId: ProviderId,
+    val timestamp: Instant,
+) : ConnectionRecordEvent
+
+@Serializable
+data class ConnectionRecordFindMyIp4ImportedEvent(
+    val id: ConnectionRecordId,
+    val ipAddress: IpAddress,
+    val transport: Transport,
+    val providerId: ProviderId,
+    val timestamp: Instant,
+) : ConnectionRecordEvent
+
+@Serializable
+data class ConnectionRecordFindMyIp5ImportedEvent(
+    val id: ConnectionRecordId,
+    val ipAddress: IpAddress,
+    val transport: Transport,
     val providerId: ProviderId,
     val timestamp: Instant,
 ) : ConnectionRecordEvent
@@ -54,6 +88,28 @@ fun ConnectionRecord?.decide(command: ConnectionRecordCommand): List<ConnectionR
                     timestamp = command.timestamp,
                 ),
             )
+
+        is ConnectionRecordCommand.ImportFindMyIp4 ->
+            listOf(
+                ConnectionRecordFindMyIp4ImportedEvent(
+                    id = command.id,
+                    ipAddress = command.ipAddress,
+                    transport = command.transport,
+                    providerId = command.providerId,
+                    timestamp = command.timestamp,
+                ),
+            )
+
+        is ConnectionRecordCommand.ImportFindMyIp5 ->
+            listOf(
+                ConnectionRecordFindMyIp5ImportedEvent(
+                    id = command.id,
+                    ipAddress = command.ipAddress,
+                    transport = command.transport,
+                    providerId = command.providerId,
+                    timestamp = command.timestamp,
+                ),
+            )
     }
 
 @Suppress("UnusedReceiverParameter")
@@ -64,6 +120,22 @@ fun ConnectionRecord?.apply(event: ConnectionRecordEvent) =
                 id = event.id,
                 ipAddress = event.ipAddress,
                 transports = event.transports,
+                providerId = event.providerId,
+                timestamp = event.timestamp,
+            )
+        is ConnectionRecordFindMyIp4ImportedEvent ->
+            ConnectionRecord(
+                id = event.id,
+                ipAddress = event.ipAddress,
+                transports = setOf(event.transport),
+                providerId = event.providerId,
+                timestamp = event.timestamp,
+            )
+        is ConnectionRecordFindMyIp5ImportedEvent ->
+            ConnectionRecord(
+                id = event.id,
+                ipAddress = event.ipAddress,
+                transports = setOf(event.transport),
                 providerId = event.providerId,
                 timestamp = event.timestamp,
             )

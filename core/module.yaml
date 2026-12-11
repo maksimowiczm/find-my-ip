@@ -11,6 +11,7 @@ dependencies:
   - $kotlin.serialization.json
   - $libs.androidx.datastore.preferences.core
   - $libs.androidx.room.runtime
+  - $libs.androidx.sqlite.bundled
   - $libs.insert.koin.core
   - $libs.jetbrains.navigation3.ui
   - $libs.konform
