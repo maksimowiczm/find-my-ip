@@ -1,8 +1,5 @@
 product: android/app
 
-apply:
-  - //kotlin.module-template.yaml
-
 dependencies:
   - //app
   - //core
@@ -20,13 +17,14 @@ settings:
         dependency: $libs.insert.koin.compiler
     freeCompilerArgs:
       - -Xskip-prerelease-check
-      - -Xreturn-value-checker=check
   compose: enabled
   android:
     namespace: com.maksimowiczm.findmyip
     applicationId: com.maksimowiczm.findmyip
     versionCode: 100
     versionName: "6.0.0-alpha.1"
-    compileSdk: 37
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
     minSdk: 30
     targetSdk: 37

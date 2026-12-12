@@ -1,8 +1,5 @@
 product: ios/app
 
-apply:
-  - //kotlin.module-template.yaml
-
 dependencies:
   - //app
   - //core

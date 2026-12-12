@@ -14,13 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -71,7 +70,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeSearchContent(
     uiState: HomeUiState,
@@ -193,7 +192,7 @@ internal fun HomeSearchContent(
                             val count = presets.size + 1
                             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, count)) {
                                 presets.forEachIndexed { index, [label, range] ->
-                                    DropdownMenuItem(
+                                    CheckableDropdownMenuItem(
                                         checked = dateRange == range,
                                         onCheckedChange = {
                                             onSearchFilter(
@@ -209,7 +208,7 @@ internal fun HomeSearchContent(
                                     )
                                     Spacer(Modifier.height(2.dp))
                                 }
-                                DropdownMenuItem(
+                                CheckableDropdownMenuItem(
                                     checked = presets.none { it.second == dateRange },
                                     onCheckedChange = {
                                         expanded = false
@@ -278,7 +277,7 @@ internal fun HomeSearchContent(
                                 ) {
                                     providers.forEachIndexed { index, provider ->
                                         val checked = provider.id in selectedIds
-                                        DropdownMenuItem(
+                                        CheckableDropdownMenuItem(
                                             checked = checked,
                                             onCheckedChange = {
                                                 onSearchFilter(
@@ -348,7 +347,7 @@ internal fun HomeSearchContent(
                                 Transport.Physical.all.forEachIndexed { i, entry ->
                                     val checked = uiState.searchFilter.transportsAny.contains(entry)
 
-                                    DropdownMenuItem(
+                                    CheckableDropdownMenuItem(
                                         checked = checked,
                                         onCheckedChange = {
                                             onSearchFilter(

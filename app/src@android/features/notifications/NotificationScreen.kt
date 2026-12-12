@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -163,7 +162,6 @@ internal fun NotificationScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NotificationScreen(
     uiState: NotificationUiState,
@@ -208,14 +206,10 @@ private fun NotificationScreen(
                 ToggleButton(
                     checked = uiState.isNotifyOnIpChangeEnabled,
                     onCheckedChange = { onToggleNotifyOnIpChange(it) },
-                    shapes =
-                        ToggleButtonDefaults.shapes(
-                            checkedShape = ToggleButtonDefaults.shapes().shape,
-                        ),
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
                     colors =
-                        ToggleButtonDefaults.toggleButtonColors(
+                        ToggleButtonDefaults.colors(
                             checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
