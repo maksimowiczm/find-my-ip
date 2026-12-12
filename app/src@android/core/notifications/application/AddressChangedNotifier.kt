@@ -4,7 +4,7 @@ import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.EventHandler
 import com.maksimowiczm.core.preferences.UserPreferencesRepository
 import com.maksimowiczm.core.preferences.observe
-import com.maksimowiczm.findmyip.core.history.domain.ProviderAddressChanged
+import com.maksimowiczm.findmyip.core.history.domain.ProviderAddressChangedEvent
 import com.maksimowiczm.findmyip.core.notifications.domain.Notification
 import com.maksimowiczm.findmyip.core.notifications.domain.NotificationService
 import com.maksimowiczm.findmyip.core.notifications.domain.NotificationsPreferences
@@ -17,7 +17,7 @@ class AddressChangedNotifier(
     private val providerReadModel: ProviderReadModel,
 ) : EventHandler {
     override suspend fun handle(event: DomainEvent) {
-        if (event !is ProviderAddressChanged) return
+        if (event !is ProviderAddressChangedEvent) return
 
         val preferences = userPreferencesRepository.observe<NotificationsPreferences>().first()
         if (preferences !is NotificationsPreferences.Enabled) return

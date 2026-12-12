@@ -25,7 +25,7 @@ data class AddressHistory(
  * Contains the details of the newly recorded address.
  */
 @Serializable
-data class ProviderAddressChanged(
+data class ProviderAddressChangedEvent(
     val addressHistoryId: AddressHistoryId,
     val timestamp: Instant,
     val address: IpAddress,

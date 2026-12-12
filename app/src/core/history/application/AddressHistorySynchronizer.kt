@@ -11,7 +11,7 @@ import com.maksimowiczm.findmyip.core.connection.domain.ConnectionRecordedEvent
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistory
 import com.maksimowiczm.findmyip.core.history.domain.AddressHistoryId
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
-import com.maksimowiczm.findmyip.core.history.domain.ProviderAddressChanged
+import com.maksimowiczm.findmyip.core.history.domain.ProviderAddressChangedEvent
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import kotlin.time.Instant
 
@@ -38,7 +38,7 @@ class AddressHistorySynchronizer(
 
         addressHistoryId?.let {
             eventNotifier.notify(
-                ProviderAddressChanged(
+                ProviderAddressChangedEvent(
                     addressHistoryId = it,
                     timestamp = event.timestamp,
                     address = event.ipAddress,
