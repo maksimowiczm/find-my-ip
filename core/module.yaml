@@ -19,7 +19,12 @@ dependencies:
   - $libs.kotlinx.datetime
 
 dependencies@jvm:
+  - $kotlin.test
   - $libs.ibm.icu4j
+  - $libs.lemonappdev.konsist
+
+test-dependencies@jvm:
+  - $libs.lemonappdev.konsist
 
 dependencies@android:
   - $libs.androidx.appcompat

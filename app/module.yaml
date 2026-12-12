@@ -47,6 +47,9 @@ dependencies@jvm:
 dependencies@ios:
   - $ktor.client.darwin
 
+test-dependencies@jvm:
+  - $libs.lemonappdev.konsist
+
 settings:
   kotlin:
     ksp:
