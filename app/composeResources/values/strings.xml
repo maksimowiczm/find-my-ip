@@ -19,6 +19,7 @@
     <string name="headline_parse_strategy">Parse strategy</string>
     <string name="headline_url">URL</string>
     <string name="headline_jq_expression">jq expression</string>
+    <string name="headline_crash_report">Oops! Something went wrong</string>
 
     <string name="action_confirm">Confirm</string>
     <string name="action_cancel">Cancel</string>
@@ -36,6 +37,7 @@
     <string name="action_discard">Discard</string>
     <string name="action_delete">Delete</string>
     <string name="action_add_custom_provider">Add custom provider</string>
+    <string name="action_copy_and_report">Copy &amp; report</string>
 
     <string name="question_discard_changes">Discard changes?</string>
     <string name="question_delete_provider">Delete provider?</string>

@@ -43,6 +43,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".app.CrashReportActivity"
+            android:exported="false"
+            android:launchMode="singleTask" />
         <service
             android:name="com.maksimowiczm.findmyip.features.monitoring.infrastructure.MonitoringForegroundService"
             android:exported="false"

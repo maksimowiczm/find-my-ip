@@ -1,7 +1,10 @@
 package com.maksimowiczm.findmyip.app
 
 import android.app.Application
+import android.content.Intent
+import android.os.Build
 import com.maksimowiczm.core.event.koin.startEventHandlers
+import com.maksimowiczm.findmyip.R
 import com.maksimowiczm.findmyip.app.koin.appModule
 import com.maksimowiczm.findmyip.app.koin.recordAppLaunch
 import com.maksimowiczm.findmyip.capabilities.capabilitiesModule
@@ -25,13 +28,18 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.factory
 
 class FindMyIpApplication : Application() {
-    private val coroutineScope =
-        CoroutineScope(
-            Dispatchers.Default + SupervisorJob() + CoroutineName(this::class.simpleName!!),
-        )
+    val coroutineScope =
+        CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineName("FindMyIpApplication"))
+
+    val versionName
+        get() = packageManager.getPackageInfo(packageName, 0).versionName
 
     override fun onCreate() {
         super.onCreate()
+
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            handleUncaughtException(e)
+        }
 
         val koinApplication = koinApplication {
             androidContext(this@FindMyIpApplication)
@@ -59,11 +67,36 @@ class FindMyIpApplication : Application() {
         context(coroutineScope) { koinApplication.startEventHandlers() }
 
         coroutineScope.launch {
-            val versionName =
-                requireNotNull(packageManager.getPackageInfo(packageName, 0).versionName) {
+            koinApplication.recordAppLaunch(
+                requireNotNull(versionName) {
                     "The application package has no version name"
-                }
-            koinApplication.recordAppLaunch(versionName)
+                },
+            )
         }
+    }
+
+    private fun handleUncaughtException(e: Throwable) {
+        val report = buildString {
+            appendLine("${getString(R.string.app_name)} $versionName")
+            appendLine("Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})")
+            appendLine("${Build.MANUFACTURER} ${Build.MODEL}")
+            appendLine()
+            appendLine(e.stackTraceToString())
+        }
+
+        val intent =
+            Intent(this, CrashReportActivity::class.java).apply {
+                putExtra(
+                    CrashReportActivity.EXTRA_CRASH_MESSAGE,
+                    report,
+                )
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                )
+            }
+
+        startActivity(intent)
     }
 }

@@ -18,6 +18,7 @@
     <string name="headline_parse_strategy">Strategia parsowania</string>
     <string name="headline_url">URL</string>
     <string name="headline_jq_expression">Wyrażenie jq</string>
+    <string name="headline_crash_report">Ups! Coś poszło nie tak</string>
 
     <string name="action_confirm">Potwierdź</string>
     <string name="action_cancel">Anuluj</string>
@@ -34,6 +35,7 @@
     <string name="action_notify_on_ip_change">Powiadamiaj o zmianie IP</string>
     <string name="action_delete">Usuń</string>
     <string name="action_add_custom_provider">Dodaj niestandardowego dostawcę</string>
+    <string name="action_copy_and_report">Kopiuj i zgłoś</string>
 
     <string name="question_delete_provider">Usunąć dostawcę?</string>
 
