@@ -8,7 +8,6 @@ import com.maksimowiczm.core.room.UuidConverter
 @Database(
     entities = [DomainEventEntity::class],
     version = EventStoreDatabase.VERSION,
-    exportSchema = false,
 )
 @ColumnTypeConverters(UuidConverter::class, RoomJsonDomainEventConverter::class)
 @ConstructedBy(EventStoreDatabaseConstructor::class)

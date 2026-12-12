@@ -11,7 +11,6 @@ import com.maksimowiczm.findmyip.core.provider.infrastructure.RoomJsonProviderSt
 @Database(
     entities = [AddressHistoryEntity::class, ProviderReadModelEntity::class],
     version = ReadModelDatabase.VERSION,
-    exportSchema = false,
 )
 @ColumnTypeConverters(
     UuidConverter::class,
