@@ -16,8 +16,8 @@ import com.maksimowiczm.findmyip.app.room.EventStoreDatabase
 import com.maksimowiczm.findmyip.app.room.EventStoreDatabase.Companion.buildDatabase
 import com.maksimowiczm.findmyip.app.room.ReadModelDatabase
 import com.maksimowiczm.findmyip.app.room.ReadModelDatabase.Companion.buildDatabase
-import com.maksimowiczm.findmyip.core.history.infrastrcture.AddressHistoryDao
-import com.maksimowiczm.findmyip.core.provider.infrastrcture.ProviderReadModelDao
+import com.maksimowiczm.findmyip.core.history.infrastructure.AddressHistoryDao
+import com.maksimowiczm.findmyip.core.provider.infrastructure.ProviderReadModelDao
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.databasesDir
 import io.github.vinceglb.filekit.div

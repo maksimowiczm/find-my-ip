@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.history.infrastrcture
+package com.maksimowiczm.findmyip.core.history.infrastructure
 
 import androidx.paging.PagingSource
 import androidx.room3.*

@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.provider.infrastrcture
+package com.maksimowiczm.findmyip.core.provider.infrastructure
 
 import androidx.room3.*
 import com.maksimowiczm.core.room.RoomJson

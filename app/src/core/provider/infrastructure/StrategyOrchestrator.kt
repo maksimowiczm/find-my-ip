@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.provider.infrastrcture
+package com.maksimowiczm.findmyip.core.provider.infrastructure
 
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderStrategy

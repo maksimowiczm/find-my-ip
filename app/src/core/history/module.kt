@@ -4,7 +4,7 @@ import com.maksimowiczm.core.event.EventHandler
 import com.maksimowiczm.findmyip.core.history.application.AddressHistorySynchronizer
 import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
 import com.maksimowiczm.findmyip.core.history.domain.SearchQueryParser
-import com.maksimowiczm.findmyip.core.history.infrastrcture.RoomHistoryRepository
+import com.maksimowiczm.findmyip.core.history.infrastructure.RoomHistoryRepository
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.plugin.module.dsl.factory

@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.history.infrastrcture
+package com.maksimowiczm.findmyip.core.history.infrastructure
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -13,6 +13,7 @@ import com.maksimowiczm.findmyip.core.history.domain.HistoryRepository
 import com.maksimowiczm.findmyip.core.history.domain.HistoryWriteScope
 import com.maksimowiczm.findmyip.core.history.domain.SearchQuery
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
+import kotlin.text.iterator
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

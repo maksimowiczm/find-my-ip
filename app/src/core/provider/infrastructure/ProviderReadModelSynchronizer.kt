@@ -1,4 +1,4 @@
-package com.maksimowiczm.findmyip.core.provider.infrastrcture
+package com.maksimowiczm.findmyip.core.provider.infrastructure
 
 import com.maksimowiczm.core.event.DomainEvent
 import com.maksimowiczm.core.event.EventHandler
