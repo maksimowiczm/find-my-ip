@@ -1,6 +1,6 @@
 package com.maksimowiczm.findmyip.app.room
 
-import androidx.room3.ColumnTypeConverter
+import androidx.room3.*
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 
 internal object TransportsConverter {

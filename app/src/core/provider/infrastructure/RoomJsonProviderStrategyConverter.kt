@@ -1,6 +1,6 @@
 package com.maksimowiczm.findmyip.core.provider.infrastructure
 
-import androidx.room3.ColumnTypeConverter
+import androidx.room3.*
 import com.maksimowiczm.core.room.RoomJson
 import com.maksimowiczm.core.room.roomJsonToString
 import com.maksimowiczm.core.room.stringToRoomJson
