@@ -16,6 +16,21 @@ format-all:
     @find . -type f \( -name "*.kt" -o -name "*.kts" \) -not -path "*/build/*" | \
         xargs java -jar $KTFMT_JAR --kotlinlang-style
 
+release:
+    @./kotlin clean
+    @./kotlin build -m androidApp -v release
+    @zipalign -f -p -v 4 \
+      build/tasks/_androidApp_buildAndroidRelease/gradle-project-release-unsigned.apk \
+      build/tasks/_androidApp_buildAndroidRelease/gradle-project-release-unsigned-aligned.apk
+    @apksigner sign \
+      --alignment-preserved \
+      --out ./release-signed.apk \
+      --ks keystore.keystore \
+      --ks-key-alias secret_key \
+      --ks-pass stdin \
+      --key-pass stdin \
+      build/tasks/_androidApp_buildAndroidRelease/gradle-project-release-unsigned-aligned.apk
+
 # Fix apostrophes in strings.xml files
 fix-strings:
     @find app/composeResources -type f -name "strings.xml" | while read -r file; do \
