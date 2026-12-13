@@ -109,6 +109,7 @@ private fun MonitoringScreen(
                             index = 0,
                             count = 2,
                         ),
+                    verticalAlignment = Alignment.CenterVertically,
                     colors =
                         ListItemDefaults.segmentedColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -144,6 +145,7 @@ private fun MonitoringScreen(
                             index = 1,
                             count = 2,
                         ),
+                    verticalAlignment = Alignment.CenterVertically,
                     colors =
                         ListItemDefaults.segmentedColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,

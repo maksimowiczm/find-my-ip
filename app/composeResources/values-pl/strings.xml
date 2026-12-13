@@ -33,7 +33,7 @@
     <string name="action_choose_provider">Wybierz dostawcę</string>
     <string name="action_notify_on_ip_change">Powiadamiaj o zmianie IP</string>
     <string name="action_delete">Usuń</string>
-    <string name="action_add_custom_provider">Dodaj niestandardowego dostawcę</string>
+    <string name="action_add_provider">Dodaj dostawcę</string>
     <string name="action_copy_and_report">Kopiuj i zgłoś</string>
 
     <string name="question_delete_provider">Usunąć dostawcę?</string>

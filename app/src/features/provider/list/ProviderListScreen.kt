@@ -188,7 +188,7 @@ internal fun ProviderListScreen(
                         }
                     },
                     content = {
-                        Text(stringResource(Res.string.action_add_custom_provider))
+                        Text(stringResource(Res.string.action_add_provider))
                     },
                 )
             }

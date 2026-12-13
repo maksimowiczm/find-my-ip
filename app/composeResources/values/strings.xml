@@ -35,7 +35,7 @@
     <string name="action_notify_on_ip_change">Notify on IP change</string>
     <string name="action_discard">Discard</string>
     <string name="action_delete">Delete</string>
-    <string name="action_add_custom_provider">Add custom provider</string>
+    <string name="action_add_provider">Add provider</string>
     <string name="action_copy_and_report">Copy &amp; report</string>
 
     <string name="question_discard_changes">Discard changes?</string>
