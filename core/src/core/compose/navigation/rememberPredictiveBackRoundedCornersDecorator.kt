@@ -23,7 +23,7 @@ fun <T : Any> rememberPredictiveBackRoundedCornersDecorator(
 
         val radius =
             LocalNavAnimatedContentScope.current.transition.animateFloat(
-                transitionSpec = { motion.defaultSpatialSpec() },
+                transitionSpec = { motion.defaultEffectsSpec() },
                 label = "corners",
             ) { state ->
                 when (state) {
