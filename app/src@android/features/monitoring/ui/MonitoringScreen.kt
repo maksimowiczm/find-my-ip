@@ -7,15 +7,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -175,22 +176,18 @@ private fun MonitoringScreen(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
                                 ) {
-                                    MonitoringUiState.predefinedIntervals.forEach { interval ->
-                                        DropdownMenuItem(
-                                            text = { Text(interval.stringResource()) },
+                                    val size = MonitoringUiState.predefinedIntervals.size
+                                    MonitoringUiState.predefinedIntervals.forEachIndexed {
+                                        i,
+                                        interval ->
+                                        SelectableDropdownMenuItem(
+                                            selected = interval == uiState.periodicCheckInterval,
                                             onClick = {
                                                 onSetPeriodicCheckInterval(interval)
                                                 showMenu = false
                                             },
-                                            leadingIcon =
-                                                if (interval == uiState.periodicCheckInterval) {
-                                                    {
-                                                        Icon(
-                                                            Icons.Outlined.Check,
-                                                            contentDescription = null,
-                                                        )
-                                                    }
-                                                } else null,
+                                            text = { Text(interval.stringResource()) },
+                                            shapes = MenuDefaults.itemShape(i, size)
                                         )
                                     }
                                 }

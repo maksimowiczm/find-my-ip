@@ -15,6 +15,8 @@ internal data class MonitoringUiState(
                 15.minutes,
                 1.hours,
                 4.hours,
+                8.hours,
+                12.hours,
                 24.hours,
             )
     }
