@@ -1,5 +1,6 @@
 modules:
   - androidApp
+  - androidScreenshots
   - app
   - core
   - desktopApp

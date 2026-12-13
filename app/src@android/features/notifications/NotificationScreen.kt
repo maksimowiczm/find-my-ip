@@ -56,6 +56,7 @@ import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
 import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.Transport
+import com.maksimowiczm.findmyip.core.provider.domain.PredefinedProviders
 import com.maksimowiczm.findmyip.core.provider.domain.ProviderId
 import com.maksimowiczm.findmyip.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -388,7 +389,7 @@ private fun NotificationScreen(
 
 @Preview
 @Composable
-private fun NotificationScreenOnPreview() {
+internal fun NotificationScreenOnPreview() {
     FindMyIpTheme {
         NotificationScreen(
             uiState =
@@ -406,19 +407,14 @@ private fun NotificationScreenOnPreview() {
                     providerStates =
                         listOf(
                             ProviderNotificationUiState(
-                                ProviderId(),
-                                "ipify IPv4",
+                                PredefinedProviders.ipifyV4.id,
+                                PredefinedProviders.ipifyV4.name,
                                 isEnabled = true,
                             ),
                             ProviderNotificationUiState(
-                                ProviderId(),
-                                "ipify IPv6",
-                                isEnabled = true,
-                            ),
-                            ProviderNotificationUiState(
-                                ProviderId(),
-                                "User provided title",
-                                isEnabled = true,
+                                PredefinedProviders.ipifyV6.id,
+                                PredefinedProviders.ipifyV6.name,
+                                isEnabled = false,
                             ),
                         ),
                 ),

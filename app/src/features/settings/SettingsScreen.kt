@@ -210,7 +210,7 @@ fun SettingsScreen(
 
 @Preview
 @Composable
-private fun SettingsScreenPreview() {
+internal fun SettingsScreenPreview() {
     FindMyIpTheme {
         SettingsScreen(
             onBack = {},

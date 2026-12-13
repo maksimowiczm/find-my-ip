@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.paging.LoadState
@@ -56,14 +55,12 @@ import com.maksimowiczm.core.compose.utility.LocalDateFormatter
 import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
 import com.maksimowiczm.findmyip.capabilities.resources.Icon
 import com.maksimowiczm.findmyip.capabilities.resources.stringResource
-import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
@@ -536,28 +533,5 @@ private fun SupportedQueriesCard(
                 }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun HomeSearchContentPreview() {
-    var searchFilter by remember { mutableStateOf(SearchFilter()) }
-
-    FindMyIpTheme {
-        HomeSearchContent(
-            uiState =
-                HomeUiState(
-                    current = emptyList(),
-                    providers = emptyList(),
-                    searchFilter = searchFilter,
-                    isRefreshing = false,
-                ),
-            searchResults = remember { flowOf(PagingData.empty()) },
-            hasSearchInput = false,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            onSearchFilter = { searchFilter = it },
-            onCopyAddress = {},
-        )
     }
 }

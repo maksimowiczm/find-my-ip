@@ -1,0 +1,24 @@
+product: android/app
+
+dependencies:
+  - //app
+  - //core
+  - $compose.foundation
+  - $libs.androidx.activity.compose
+  - $libs.androidx.appcompat
+
+settings:
+  kotlin:
+    freeCompilerArgs:
+      - -Xskip-prerelease-check
+  compose: enabled
+  android:
+    namespace: com.maksimowiczm.findmyip.app
+    applicationId: com.maksimowiczm.findmyip.screenshots
+    versionCode: 1
+    versionName: "screenshots"
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
+    minSdk: 30
+    targetSdk: 37

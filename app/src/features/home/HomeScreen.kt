@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
@@ -39,13 +40,20 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.maksimowiczm.core.compose.extensions.add
 import com.maksimowiczm.core.compose.extensions.copyText
 import com.maksimowiczm.core.compose.extensions.rememberShouldShowCopyFeedback
+import com.maksimowiczm.findmyip.capabilities.theme.FindMyIpTheme
 import com.maksimowiczm.findmyip.core.common.domain.IpAddress
+import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Main
 import com.maksimowiczm.findmyip.features.home.HomeNavKey.Search
 import com.maksimowiczm.findmyip.resources.*
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -80,13 +88,13 @@ private fun HomeScreen(
     onSearch: (String?) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    backStack: NavBackStack<HomeNavKey> = HomeNavKey.rememberNavBackStack(),
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val scope = rememberCoroutineScope()
 
     val textFieldState = rememberTextFieldState()
     val railState = rememberWideNavigationRailState()
-    val backStack = HomeNavKey.rememberNavBackStack()
 
     val isSearch by remember { derivedStateOf { backStack.lastOrNull() is Search } }
     val searchTransitionProgress = remember { Animatable(if (isSearch) 0f else 1f) }
@@ -243,6 +251,67 @@ private fun HomeScreen(
             scope.launch { railState.collapse() }
         },
     )
+}
+
+@Preview
+@Composable
+internal fun HomeScreenPreview() {
+    FindMyIpTheme {
+        HomeScreen(
+            uiState =
+                HomeUiState(
+                    current = HomePreviewData.current,
+                    providers = HomePreviewData.providers,
+                    searchFilter = SearchFilter(),
+                    isRefreshing = false,
+                ),
+            history = flowOf(PagingData.from(HomePreviewData.history)),
+            searchResults = flowOf(PagingData.empty()),
+            onSettings = {},
+            onSearchFilter = {},
+            onSearch = {},
+            onRefresh = {},
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Preview
+@Composable
+internal fun HomeScreenSearchPreview() {
+    val now = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val searchFilter = remember {
+        SearchFilter(
+            dateRange = DateRange(now, now),
+            transportsAny = setOf(Transport.Wifi, Transport.Cellular),
+        )
+    }
+    val results = remember {
+        HomePreviewData.history
+            .filter { it.transports.any { t -> t is Transport.Wifi || t is Transport.Cellular } }
+            .map { entry -> entry.copy(timestamp = LocalDateTime(now, entry.timestamp.time)) }
+            .sortedBy { it.timestamp }
+    }
+
+    FindMyIpTheme {
+        HomeScreen(
+            uiState =
+                HomeUiState(
+                    current = emptyList(),
+                    providers = HomePreviewData.providers,
+                    searchFilter = searchFilter,
+                    isRefreshing = false,
+                ),
+            history = flowOf(PagingData.empty()),
+            searchResults = flowOf(PagingData.from(results)),
+            onSettings = {},
+            onSearchFilter = {},
+            onSearch = {},
+            onRefresh = {},
+            modifier = Modifier.fillMaxSize(),
+            backStack = HomeNavKey.rememberNavBackStack(Search),
+        )
+    }
 }
 
 @Serializable
