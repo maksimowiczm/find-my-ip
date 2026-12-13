@@ -1,0 +1,30 @@
+product: android/app
+
+dependencies:
+  - //app
+  - //core
+  - $compose.preview
+  - $compose.uiTooling
+  - $libs.androidx.activity.compose
+  - $libs.androidx.appcompat
+  - $libs.insert.koin.android
+  - $libs.insert.koin.androidx.workmanager
+
+settings:
+  kotlin:
+    compilerPlugins:
+      - id: io.insert-koin.compiler.plugin
+        dependency: $libs.insert.koin.compiler
+    freeCompilerArgs:
+      - -Xskip-prerelease-check
+  compose: enabled
+  android:
+    namespace: com.maksimowiczm.findmyip
+    applicationId: com.maksimowiczm.findmyip
+    versionCode: 100
+    versionName: "6.0.0-alpha.1"
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
+    minSdk: 30
+    targetSdk: 37

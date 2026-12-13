@@ -1,0 +1,22 @@
+product: jvm/app
+
+dependencies:
+  - //app
+  - //core
+  - $compose.desktop.currentOs
+  - $compose.preview
+  - $libs.insert.koin.core
+  - $libs.kotlinx.coroutines.swing
+  - $libs.logback.classic
+  - $libs.vinceglb.filekitCore
+
+settings:
+  kotlin:
+    compilerPlugins:
+      - id: io.insert-koin.compiler.plugin
+        dependency: $libs.insert.koin.compiler
+    freeCompilerArgs:
+      - -Xskip-prerelease-check
+  compose: enabled
+  jvm:
+    mainClass: com.maksimowiczm.findmyip.app.MainKt

@@ -1,0 +1,6 @@
+modules:
+  - androidApp
+  - app
+  - core
+  - desktopApp
+  - iosApp

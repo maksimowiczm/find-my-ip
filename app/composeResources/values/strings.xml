@@ -1,0 +1,103 @@
+<resources>
+    <string name="app_name">Find my IP</string>
+
+    <string name="headline_notifications">Notifications</string>
+    <string name="headline_language">Language</string>
+    <string name="headline_settings">Settings</string>
+    <string name="headline_provider">Provider</string>
+    <string name="headline_add_provider">Add provider</string>
+    <string name="headline_current">Current</string>
+    <string name="headline_history">History</string>
+    <string name="headline_date">Date</string>
+    <string name="headline_transport">Transport</string>
+    <string name="headline_supported_queries">Supported queries</string>
+    <string name="headline_ip_address">IP address</string>
+    <string name="headline_sponsor">Sponsor</string>
+    <string name="headline_privacy_policy">Privacy policy</string>
+    <string name="headline_source_code">Source code</string>
+    <string name="headline_name">Name</string>
+    <string name="headline_parse_strategy">Parse strategy</string>
+    <string name="headline_url">URL</string>
+    <string name="headline_jq_expression">jq expression</string>
+    <string name="headline_crash_report">Oops! Something went wrong</string>
+
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_open_menu">Open menu</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_search">Search</string>
+    <string name="action_go_back">Go back</string>
+    <string name="action_choose_date_range">Choose date range</string>
+    <string name="action_choose_transport">Choose transport</string>
+    <string name="action_choose_provider">Choose provider</string>
+    <string name="action_notify_on_ip_change">Notify on IP change</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_add_provider">Add provider</string>
+    <string name="action_copy_and_report">Copy &amp; report</string>
+
+    <string name="question_discard_changes">Discard changes?</string>
+    <string name="question_delete_provider">Delete provider?</string>
+
+    <string name="headline_permission_required">Permission required</string>
+
+    <string name="message_notifications_not_allowed">You haven’t allowed notifications</string>
+    <string name="message_notifications_description">Select which transports and providers trigger notifications when your IP address changes</string>
+    <string name="message_notification_permission_required">Notification permission is required to notify you when your IP address changes. Please allow it in the app settings.</string>
+    <string name="message_ip_address_copied">IP address copied</string>
+    <string name="message_delete_provider_description">Provider will be permanently deleted. All its records stay in the database</string>
+    <string name="message_no_ip_addresses_found">No IP addresses found</string>
+    <string name="message_search_hint">Search</string>
+    <string name="message_privacy_description">This app is open-source and respects your privacy. All personal data stays on your device.</string>
+    <string name="action_agree_and_continue">Agree &amp; Continue</string>
+
+    <string name="description_support_growth">Support the app's growth</string>
+    <string name="description_supported_queries_help">You can search using an exact address, prefix, wildcard, CIDR subnet, or range.</string>
+
+    <string name="option_all_time">All time</string>
+    <string name="option_today">Today</string>
+    <string name="option_yesterday">Yesterday</string>
+    <string name="option_custom_range">Custom range</string>
+    <string name="option_strategy_text">Text</string>
+    <string name="option_strategy_json">JSON</string>
+
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_ethernet">Ethernet</string>
+    <string name="transport_cellular">Cellular</string>
+    <string name="transport_bluetooth">Bluetooth</string>
+    <string name="transport_other">Other</string>
+    <string name="transport_vpn">VPN</string>
+
+    <string name="error_required">Required</string>
+    <string name="error_unsupported_json_path">Unsupported JSON path</string>
+    <string name="error_failed_to_fetch">Failed to fetch</string>
+
+    <string name="notification_channel_address_changes">IP address changes</string>
+    <string name="notification_title_address_changed">IP address changed</string>
+    <string name="notification_message_address_changed">%1$s — %2$s</string>
+
+    <string name="headline_background_monitoring">Background monitoring</string>
+    <string name="headline_always_on">Always on</string>
+    <string name="description_always_on">Keep checking even when the app is closed</string>
+    <string name="headline_periodic_checks">Periodic checks</string>
+
+
+    <plurals name="duration_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+</resources>

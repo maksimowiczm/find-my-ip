@@ -1,0 +1,106 @@
+<resources>
+    <string name="headline_notifications">Powiadomienia</string>
+    <string name="headline_language">Język</string>
+    <string name="headline_find_my_ip">Find My IP</string>
+    <string name="headline_settings">Ustawienia</string>
+    <string name="headline_provider">Dostawca</string>
+    <string name="headline_add_provider">Dodaj dostawcę</string>
+    <string name="headline_current">Aktualny</string>
+    <string name="headline_history">Historia</string>
+    <string name="headline_date">Data</string>
+    <string name="headline_transport">Transport</string>
+    <string name="headline_supported_queries">Obsługiwane zapytania</string>
+    <string name="headline_ip_address">Adres IP</string>
+    <string name="headline_sponsor">Sponsor</string>
+    <string name="headline_privacy_policy">Polityka prywatności</string>
+    <string name="headline_source_code">Kod źródłowy</string>
+    <string name="headline_name">Nazwa</string>
+    <string name="headline_parse_strategy">Strategia parsowania</string>
+    <string name="headline_url">URL</string>
+    <string name="headline_jq_expression">Wyrażenie jq</string>
+    <string name="headline_crash_report">Ups! Coś poszło nie tak</string>
+
+    <string name="action_confirm">Potwierdź</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_close">Zamknij</string>
+    <string name="action_clear">Wyczyść</string>
+    <string name="action_open_menu">Otwórz menu</string>
+    <string name="action_open_settings">Otwórz ustawienia</string>
+    <string name="action_search">Szukaj</string>
+    <string name="action_go_back">Wróć</string>
+    <string name="action_choose_date_range">Wybierz zakres dat</string>
+    <string name="action_choose_transport">Wybierz transport</string>
+    <string name="action_choose_provider">Wybierz dostawcę</string>
+    <string name="action_notify_on_ip_change">Powiadamiaj o zmianie IP</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_add_provider">Dodaj dostawcę</string>
+    <string name="action_copy_and_report">Kopiuj i zgłoś</string>
+
+    <string name="question_delete_provider">Usunąć dostawcę?</string>
+
+    <string name="headline_permission_required">Wymagane uprawnienie</string>
+
+    <string name="message_notifications_not_allowed">Nie zezwolono na powiadomienia</string>
+    <string name="message_notifications_description">Wybierz, które transporty i dostawcy wyzwalają powiadomienia o zmianie adresu IP</string>
+    <string name="message_notification_permission_required">Zezwolenie na powiadomienia jest wymagane, aby powiadamiać Cię o zmianie adresu IP. Włącz je w ustawieniach aplikacji.</string>
+    <string name="message_ip_address_copied">Skopiowano adres IP</string>
+    <string name="message_delete_provider_description">Dostawca zostanie trwale usunięty. Wszystkie jego wpisy pozostaną w bazie danych</string>
+    <string name="message_no_ip_addresses_found">Nie znaleziono adresów IP</string>
+    <string name="message_search_hint">Szukaj</string>
+    <string name="message_privacy_description">Ta aplikacja jest otwartoźródłowa i szanuje Twoją prywatność. Wszystkie dane osobowe pozostają na Twoim urządzeniu.</string>
+    <string name="action_agree_and_continue">Zgadzam się i kontynuuj</string>
+
+    <string name="description_support_growth">Wspieraj rozwój aplikacji</string>
+    <string name="description_supported_queries_help">Możesz wyszukiwać za pomocą dokładnego adresu, prefiksu, wieloznacznika, podsieci CIDR lub zakresu.</string>
+
+    <string name="option_all_time">Cały czas</string>
+    <string name="option_today">Dzisiaj</string>
+    <string name="option_yesterday">Wczoraj</string>
+    <string name="option_custom_range">Niestandardowy zakres</string>
+    <string name="option_strategy_text">Tekst</string>
+    <string name="option_strategy_json">JSON</string>
+
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_ethernet">Ethernet</string>
+    <string name="transport_cellular">Komórkowa</string>
+    <string name="transport_bluetooth">Bluetooth</string>
+    <string name="transport_other">Inne</string>
+    <string name="transport_vpn">VPN</string>
+
+    <string name="error_failed_to_fetch">Nie udało się pobrać</string>
+
+    <string name="notification_channel_address_changes">Zmiany adresu IP</string>
+    <string name="notification_title_address_changed">Adres IP uległ zmianie</string>
+    <string name="notification_message_address_changed">%1$s — %2$s</string>
+
+    <string name="headline_background_monitoring">Monitorowanie w tle</string>
+    <string name="headline_always_on">Zawsze włączone</string>
+    <string name="description_always_on">Sprawdzaj nawet, gdy aplikacja jest zamknięta</string>
+    <string name="headline_periodic_checks">Okresowe sprawdzanie</string>
+
+
+    <plurals name="duration_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d godzina</item>
+        <item quantity="few">%1$d godziny</item>
+        <item quantity="many">%1$d godzin</item>
+        <item quantity="other">%1$d godziny</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minuty</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+        <item quantity="other">%1$d sekundy</item>
+    </plurals>
+</resources>

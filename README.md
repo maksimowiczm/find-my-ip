@@ -29,44 +29,10 @@ app every time.
 
 ---
 
-### ✨ Features
-
-- 🎨 **[Material 3 Expressive](https://m3.material.io/blog/building-with-m3-expressive) Design** -
-  modern, clean, and user-friendly interface
-- 🌐 **IPv4 & IPv6 Support** - works seamlessly with both IP address types
-- 📜 **IP History** - maintains a log of your previous IP addresses
-- 🔔 **Background Updates and Notifications** - optionally detects and notifies you of IP changes
-  even when the app is closed
-- 🧭 **Reverse DNS Lookups** - resolve IP addresses back to domain names
-
----
-
-### 🎨 Design
-
-Explore the design mockups and prototypes
-on [Figma](https://www.figma.com/design/BDNLirxKWIx8BljIWhEz6B/Find-my-IP)
-
----
-
-### 🤝 Contributing
-
-Want to help make it even better? Here are some great ways to contribute:
-
-- 🌍 **Translate the App** – Help improve international accessibility
-  via [Crowdin](https://crowdin.com/project/find-my-ip). Let me know if you'd like to credited
-- 💡 **Request a Feature** – Got an idea? Open
-  a [GitHub issue](https://github.com/maksimowiczm/find-my-ip/issues) to suggest a new feature or
-  improvement
-- 🐞 **Report Bugs** – Found a bug? Submit it
-  via [GitHub issue](https://github.com/maksimowiczm/find-my-ip/issues) so it can be fixed
-- ⭐ **Star the Repository** – If you like the project, give it a star
-
----
-
-### 📜 License
+### License
 
 ```
-Copyright (C) 2024-2025 Mateusz Maksimowicz
+Copyright (C) 2024-2027 Mateusz Maksimowicz
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 

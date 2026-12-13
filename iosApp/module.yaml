@@ -1,0 +1,13 @@
+product: ios/app
+
+dependencies:
+  - //app
+  - //core
+  - $compose.ui
+  - $libs.insert.koin.core
+
+settings:
+  kotlin:
+    freeCompilerArgs:
+      - -Xskip-prerelease-check
+  compose: enabled

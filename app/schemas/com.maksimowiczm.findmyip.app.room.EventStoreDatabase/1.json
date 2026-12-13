@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "e1bc9b23bc3fa5bc5335c8710bee11bd",
+    "entities": [
+      {
+        "tableName": "EventStore",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`dbId` TEXT NOT NULL, `eventStream` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `persistedAtEpochMs` INTEGER NOT NULL, PRIMARY KEY(`dbId`))",
+        "fields": [
+          {
+            "fieldPath": "dbId",
+            "columnName": "dbId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventStream",
+            "columnName": "eventStream",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payloadJson",
+            "columnName": "payloadJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "persistedAtEpochMs",
+            "columnName": "persistedAtEpochMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "dbId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_EventStore_eventStream_persistedAtEpochMs",
+            "unique": false,
+            "columnNames": [
+              "eventStream",
+              "persistedAtEpochMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_EventStore_eventStream_persistedAtEpochMs` ON `${TABLE_NAME}` (`eventStream`, `persistedAtEpochMs`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e1bc9b23bc3fa5bc5335c8710bee11bd')"
+    ]
+  }
+}
