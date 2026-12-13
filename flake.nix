@@ -19,6 +19,7 @@
             just
             temurin-bin-25
             nixfmt
+            zensical
           ];
 
           KTFMT_JAR = pkgs.fetchurl {

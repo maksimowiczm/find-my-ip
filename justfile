@@ -31,6 +31,10 @@ release:
       --key-pass stdin \
       build/tasks/_androidApp_buildAndroidRelease/gradle-project-release-unsigned-aligned.apk
 
+[working-directory('docs')]
+serve:
+    zensical serve
+
 # Fix apostrophes in strings.xml files
 fix-strings:
     @find app/composeResources -type f -name "strings.xml" | while read -r file; do \
