@@ -549,7 +549,6 @@ private fun HomeSearchContentPreview() {
             uiState =
                 HomeUiState(
                     current = emptyList(),
-                    recent = emptyList(),
                     providers = emptyList(),
                     searchFilter = searchFilter,
                     isRefreshing = false,

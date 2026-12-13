@@ -20,11 +20,6 @@ import kotlinx.coroutines.flow.map
 internal class RoomHistoryRepository(
     private val dao: AddressHistoryDao,
 ) : HistoryRepository {
-    override fun observeRecent(limitPerProvider: Int): Flow<List<AddressHistory>> =
-        dao.observeRecent(limitPerProvider).map { entries ->
-            entries.map(AddressHistoryEntity::toAddressHistory)
-        }
-
     override fun search(
         query: SearchQuery,
         start: Instant?,

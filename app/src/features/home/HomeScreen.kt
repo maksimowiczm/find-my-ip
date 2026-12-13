@@ -60,6 +60,7 @@ internal fun HomeScreen(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 
     HomeScreen(
         uiState = uiState,
+        history = viewModel.history,
         searchResults = viewModel.searchResults,
         onSettings = onSettings,
         onSearchFilter = viewModel::updateSearchFilter,
@@ -72,6 +73,7 @@ internal fun HomeScreen(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreen(
     uiState: HomeUiState,
+    history: Flow<PagingData<IpAddressEntry>>,
     searchResults: Flow<PagingData<IpAddressEntry>>,
     onSettings: () -> Unit,
     onSearchFilter: (SearchFilter) -> Unit,
@@ -153,6 +155,7 @@ private fun HomeScreen(
                             Surface {
                                 HomeMainContent(
                                     uiState = uiState,
+                                    history = history,
                                     onRefresh = onRefresh,
                                     onCopyAddress = onCopyAddress,
                                     contentPadding =

@@ -47,7 +47,6 @@ internal class HomeViewModel(
     private val current = MutableStateFlow<Map<ProviderId, CurrentIpAddressEntry>>(emptyMap())
     private val searchFilter = MutableStateFlow(SearchFilter())
     private val searchQuery = MutableStateFlow<SearchQuery>(SearchQuery.Blank)
-    private val recentHistory = historyRepository.observeRecent(limitPerProvider = 3)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val filteredHistory: Flow<PagingData<AddressHistory>> =
@@ -64,30 +63,25 @@ internal class HomeViewModel(
                     endExclusive = range?.end?.plus(DatePeriod(days = 1))?.atStartOfDayIn(timeZone),
                 )
             }
-            .cachedIn(viewModelScope)
 
     private val providerNameMap: Flow<Map<ProviderId, String>> =
         providerReadModel.observeAll().map { providers ->
             providers.associate { it.id to it.name }
         }
 
-    val searchResults: Flow<PagingData<IpAddressEntry>> =
-        combine(filteredHistory, providerNameMap) { history, providerNames ->
-                history.map { it.toIpAddressEntry(providerNames[it.providerId]) }
-            }
-            .cachedIn(viewModelScope)
+    val history: Flow<PagingData<IpAddressEntry>> = historyRepository.search().withProviderNames()
+
+    val searchResults: Flow<PagingData<IpAddressEntry>> = filteredHistory.withProviderNames()
 
     val uiState: StateFlow<HomeUiState> =
         combine(
                 isRefreshing,
                 current,
-                recentHistory,
                 searchFilter,
                 providerNameMap,
-            ) { isRefreshing, current, recent, filter, providerNames ->
+            ) { isRefreshing, current, filter, providerNames ->
                 HomeUiState(
                     current = current.values.toList(),
-                    recent = recent.map { it.toIpAddressEntry(providerNames[it.providerId]) },
                     providers = providerNames.map { [id, name] -> ProviderOption(id, name) },
                     isRefreshing = isRefreshing,
                     searchFilter = filter,
@@ -99,7 +93,6 @@ internal class HomeViewModel(
                 initialValue =
                     HomeUiState(
                         current = emptyList(),
-                        recent = emptyList(),
                         providers = emptyList(),
                         isRefreshing = false,
                         searchFilter = SearchFilter(),
@@ -164,6 +157,13 @@ internal class HomeViewModel(
             }
         }
     }
+
+    private fun Flow<PagingData<AddressHistory>>.withProviderNames():
+        Flow<PagingData<IpAddressEntry>> =
+        combine(cachedIn(viewModelScope), providerNameMap) { history, providerNames ->
+                history.map { it.toIpAddressEntry(providerNames[it.providerId]) }
+            }
+            .cachedIn(viewModelScope)
 
     private fun AddressHistory.toIpAddressEntry(providerName: String?): IpAddressEntry =
         IpAddressEntry(

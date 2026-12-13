@@ -23,6 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.maksimowiczm.core.compose.icons.Icons
 import com.maksimowiczm.core.compose.icons.outlined.Search
 import com.maksimowiczm.core.compose.utility.rememberInteractionAnimatedShape
@@ -31,6 +35,8 @@ import com.maksimowiczm.findmyip.core.common.domain.IpAddress
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import com.maksimowiczm.findmyip.resources.*
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -38,13 +44,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun HomeMainContent(
     uiState: HomeUiState,
+    history: Flow<PagingData<IpAddressEntry>>,
     onRefresh: () -> Unit,
     onCopyAddress: (IpAddress) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val historyItems = history.collectAsLazyPagingItems()
     val hasCurrent = uiState.current.isNotEmpty()
-    val hasRecent = uiState.recent.isNotEmpty()
+    val hasHistory = historyItems.itemCount > 0
+    val isHistoryEmpty = !hasHistory && (historyItems.loadState.refresh is LoadState.NotLoading)
     val pullState = rememberPullToRefreshState()
 
     PullToRefreshBox(
@@ -62,7 +71,7 @@ internal fun HomeMainContent(
             )
         },
     ) {
-        if (!hasCurrent && !hasRecent)
+        if (!hasCurrent && isHistoryEmpty)
             Column(
                 modifier =
                     Modifier.matchParentSize()
@@ -134,45 +143,48 @@ internal fun HomeMainContent(
                         if (index != uiState.current.lastIndex) Spacer(Modifier.height(2.dp))
                     }
                 }
-                if (hasCurrent && hasRecent) {
+                if (hasCurrent && hasHistory) {
                     item {
                         Spacer(Modifier.height(16.dp))
                     }
                 }
-                if (hasRecent) {
+                if (hasHistory) {
                     item {
                         Text(
-                            text = stringResource(Res.string.headline_recent),
+                            text = stringResource(Res.string.headline_history),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(4.dp))
                     }
-                    itemsIndexed(
-                        items = uiState.recent,
-                        key = { _, entry -> entry.uniqueId },
-                    ) { index, entry ->
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val shape =
-                            rememberInteractionAnimatedShape(
-                                shapes =
-                                    IpAddressCardDefaults.interactionShapes(
-                                        index,
-                                        uiState.recent.size,
-                                    ),
+                    items(
+                        count = historyItems.itemCount,
+                        key = historyItems.itemKey { it.uniqueId },
+                    ) { index ->
+                        val entry = historyItems[index]
+                        if (entry != null) {
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val shape =
+                                rememberInteractionAnimatedShape(
+                                    shapes =
+                                        IpAddressCardDefaults.interactionShapes(
+                                            index,
+                                            historyItems.itemCount,
+                                        ),
+                                    interactionSource = interactionSource,
+                                )
+
+                            IpAddressCard(
+                                entry = entry,
+                                onClick = { onCopyAddress(entry.address) },
                                 interactionSource = interactionSource,
+                                modifier = Modifier.animateItem(),
+                                colors = IpAddressCardDefaults.colors(),
+                                shape = shape,
                             )
 
-                        IpAddressCard(
-                            entry = entry,
-                            onClick = { onCopyAddress(entry.address) },
-                            interactionSource = interactionSource,
-                            modifier = Modifier.animateItem(),
-                            colors = IpAddressCardDefaults.colors(),
-                            shape = shape,
-                        )
-
-                        if (index != uiState.recent.lastIndex) Spacer(Modifier.height(2.dp))
+                            if (index != historyItems.itemCount - 1) Spacer(Modifier.height(2.dp))
+                        }
                     }
                 }
             }
@@ -213,26 +225,32 @@ private fun HomeMainContentPreview() {
                                 provider = "ipify IPv4",
                             ),
                         ),
-                    recent =
-                        listOf(
-                            IpAddressEntry(
-                                uniqueId = "3",
-                                timestamp =
-                                    Instant.fromEpochSeconds(1700000723)
-                                        .toLocalDateTime(TimeZone.currentSystemDefault()),
-                                address =
-                                    IpAddress.V6(
-                                        0x20010db800000000uL,
-                                        0x0000000000000001uL,
-                                    ),
-                                transports = listOf(Transport.Cellular),
-                                provider = "ipify IPv6",
-                            ),
-                        ),
                     providers = emptyList(),
                     searchFilter = SearchFilter(),
                     isRefreshing = true,
                 ),
+            history =
+                remember {
+                    flowOf(
+                        PagingData.from(
+                            listOf(
+                                IpAddressEntry(
+                                    uniqueId = "3",
+                                    timestamp =
+                                        Instant.fromEpochSeconds(1700000723)
+                                            .toLocalDateTime(TimeZone.currentSystemDefault()),
+                                    address =
+                                        IpAddress.V6(
+                                            0x20010db800000000uL,
+                                            0x0000000000000001uL,
+                                        ),
+                                    transports = listOf(Transport.Cellular),
+                                    provider = "ipify IPv6",
+                                ),
+                            ),
+                        ),
+                    )
+                },
             onRefresh = {},
             onCopyAddress = {},
             contentPadding = PaddingValues(16.dp),
@@ -262,11 +280,11 @@ private fun HomeMainContentErrorPreview() {
                                     "java.net.UnknownHostException: api.ipify.org\n\tat java.net.InetAddress.getAllByName(InetAddress.java:123)",
                             ),
                         ),
-                    recent = emptyList(),
                     providers = emptyList(),
                     searchFilter = SearchFilter(),
                     isRefreshing = false,
                 ),
+            history = remember { flowOf(PagingData.empty()) },
             onRefresh = {},
             onCopyAddress = {},
             contentPadding = PaddingValues(16.dp),
@@ -283,11 +301,11 @@ private fun HomeMainContentEmptyPreview() {
             uiState =
                 HomeUiState(
                     current = emptyList(),
-                    recent = emptyList(),
                     providers = emptyList(),
                     searchFilter = SearchFilter(),
                     isRefreshing = false,
                 ),
+            history = remember { flowOf(PagingData.empty()) },
             onRefresh = {},
             onCopyAddress = {},
             contentPadding = PaddingValues(16.dp),

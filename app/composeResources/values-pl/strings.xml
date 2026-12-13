@@ -6,7 +6,7 @@
     <string name="headline_provider">Dostawca</string>
     <string name="headline_add_provider">Dodaj dostawcę</string>
     <string name="headline_current">Aktualny</string>
-    <string name="headline_recent">Ostatnie</string>
+    <string name="headline_history">Historia</string>
     <string name="headline_date">Data</string>
     <string name="headline_transport">Transport</string>
     <string name="headline_supported_queries">Obsługiwane zapytania</string>
@@ -31,7 +31,6 @@
     <string name="action_choose_date_range">Wybierz zakres dat</string>
     <string name="action_choose_transport">Wybierz transport</string>
     <string name="action_choose_provider">Wybierz dostawcę</string>
-    <string name="action_fill_search_query">Wprowadź zapytanie</string>
     <string name="action_notify_on_ip_change">Powiadamiaj o zmianie IP</string>
     <string name="action_delete">Usuń</string>
     <string name="action_add_custom_provider">Dodaj niestandardowego dostawcę</string>

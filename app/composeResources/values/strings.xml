@@ -7,7 +7,7 @@
     <string name="headline_provider">Provider</string>
     <string name="headline_add_provider">Add provider</string>
     <string name="headline_current">Current</string>
-    <string name="headline_recent">Recent</string>
+    <string name="headline_history">History</string>
     <string name="headline_date">Date</string>
     <string name="headline_transport">Transport</string>
     <string name="headline_supported_queries">Supported queries</string>
@@ -32,7 +32,6 @@
     <string name="action_choose_date_range">Choose date range</string>
     <string name="action_choose_transport">Choose transport</string>
     <string name="action_choose_provider">Choose provider</string>
-    <string name="action_fill_search_query">Fill search query</string>
     <string name="action_notify_on_ip_change">Notify on IP change</string>
     <string name="action_discard">Discard</string>
     <string name="action_delete">Delete</string>

@@ -5,27 +5,10 @@ import androidx.room3.*
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import com.maksimowiczm.findmyip.core.common.domain.Transport
 import kotlin.uuid.Uuid
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface AddressHistoryDao {
-    @RewriteQueriesToDropUnusedColumns
-    @Query(
-        """
-        SELECT * FROM (
-            SELECT *, ROW_NUMBER() OVER (
-                PARTITION BY providerId
-                ORDER BY timestampEpochMs DESC, id DESC
-            ) AS rn
-            FROM AddressHistory
-        )
-        WHERE rn <= :limitPerProvider
-        ORDER BY timestampEpochMs DESC, id DESC
-        """,
-    )
-    fun observeRecent(limitPerProvider: Int): Flow<List<AddressHistoryEntity>>
-
     @Query(
         """
         SELECT *

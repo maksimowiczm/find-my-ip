@@ -10,7 +10,6 @@ import kotlinx.datetime.LocalDateTime
 @Immutable
 internal data class HomeUiState(
     val current: List<CurrentIpAddressEntry>,
-    val recent: List<IpAddressEntry>,
     val providers: List<ProviderOption>,
     val searchFilter: SearchFilter,
     val isRefreshing: Boolean,
