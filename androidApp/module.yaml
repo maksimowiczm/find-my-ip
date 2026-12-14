@@ -22,7 +22,7 @@ settings:
     namespace: com.maksimowiczm.findmyip
     applicationId: com.maksimowiczm.findmyip
     versionCode: 100
-    versionName: "6.0.0-alpha.1"
+    versionName: "6.0.0"
     compileSdk:
       apiLevel: 37
       minorApiLevel: 1
