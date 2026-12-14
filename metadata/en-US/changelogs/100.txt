@@ -1,0 +1,4 @@
+Changes
+- Adopted Material 3 Expressive design.
+- Added support for multiple transports per history entry.
+- Added customizable address providers.
