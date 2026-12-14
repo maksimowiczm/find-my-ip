@@ -43,6 +43,10 @@ internal class HomeViewModel(
     transportsObserver: TransportsObserver,
     private val searchQueryParser: SearchQueryParser,
 ) : ViewModel() {
+    private companion object {
+        private val refreshTimeout = 30.seconds
+    }
+
     private val isRefreshing = MutableStateFlow(false)
     private val current = MutableStateFlow<Map<ProviderId, CurrentIpAddressEntry>>(emptyMap())
     private val searchFilter = MutableStateFlow(SearchFilter())
@@ -127,7 +131,7 @@ internal class HomeViewModel(
             isRefreshing.value = true
             try {
                 current.value =
-                    refreshProvidersUseCase.refresh(5.seconds).associate { result ->
+                    refreshProvidersUseCase.refresh(refreshTimeout).associate { result ->
                         val provider = result.providerId
                         provider to
                             when (result) {
