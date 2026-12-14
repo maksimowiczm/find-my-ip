@@ -1,5 +1,6 @@
 name: Deploy Documentation Page
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
