@@ -1,0 +1,95 @@
+<resources>
+    <string name="headline_notifications">通知</string>
+    <string name="headline_language">语言</string>
+    <string name="headline_settings">设置</string>
+    <string name="headline_provider">提供商</string>
+    <string name="headline_add_provider">添加提供商</string>
+    <string name="headline_current">当前</string>
+    <string name="headline_history">历史记录</string>
+    <string name="headline_date">日期</string>
+    <string name="headline_transport">连接类型</string>
+    <string name="headline_supported_queries">支持的查询</string>
+    <string name="headline_ip_address">IP 地址</string>
+    <string name="headline_sponsor">赞助</string>
+    <string name="headline_privacy_policy">隐私政策</string>
+    <string name="headline_source_code">源代码</string>
+    <string name="headline_name">名称</string>
+    <string name="headline_parse_strategy">解析方式</string>
+    <string name="headline_url">URL</string>
+    <string name="headline_jq_expression">jq 表达式</string>
+    <string name="headline_crash_report">糟糕！出错了</string>
+
+    <string name="action_confirm">确认</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_clear">清除</string>
+    <string name="action_open_menu">打开菜单</string>
+    <string name="action_open_settings">打开设置</string>
+    <string name="action_search">搜索</string>
+    <string name="action_go_back">返回</string>
+    <string name="action_choose_date_range">选择日期范围</string>
+    <string name="action_choose_transport">选择连接类型</string>
+    <string name="action_choose_provider">选择提供商</string>
+    <string name="action_notify_on_ip_change">IP 变化时通知</string>
+    <string name="action_discard">放弃</string>
+    <string name="action_delete">删除</string>
+    <string name="action_add_provider">添加提供商</string>
+    <string name="action_copy_and_report">复制并报告</string>
+
+    <string name="question_discard_changes">放弃更改？</string>
+    <string name="question_delete_provider">删除提供商？</string>
+
+    <string name="headline_permission_required">需要权限</string>
+
+    <string name="message_notifications_not_allowed">你尚未允许通知</string>
+    <string name="message_notifications_description">选择哪些连接类型和提供商在 IP 地址变化时触发通知</string>
+    <string name="message_notification_permission_required">需要通知权限才能在 IP 地址变化时通知你。请在应用设置中允许。</string>
+    <string name="message_ip_address_copied">已复制 IP 地址</string>
+    <string name="message_delete_provider_description">提供商将被永久删除，其所有记录仍保留在数据库中</string>
+    <string name="message_no_ip_addresses_found">未找到 IP 地址</string>
+    <string name="message_search_hint">搜索</string>
+    <string name="message_privacy_description">本应用开源并尊重你的隐私。所有个人数据都只保存在你的设备上。</string>
+    <string name="action_agree_and_continue">同意并继续</string>
+
+    <string name="description_support_growth">支持应用持续发展</string>
+    <string name="description_supported_queries_help">你可以使用完整地址、前缀、通配符、CIDR 子网或范围进行搜索。</string>
+
+    <string name="option_all_time">全部时间</string>
+    <string name="option_today">今天</string>
+    <string name="option_yesterday">昨天</string>
+    <string name="option_custom_range">自定义范围</string>
+    <string name="option_strategy_text">文本</string>
+    <string name="option_strategy_json">JSON</string>
+
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_ethernet">以太网</string>
+    <string name="transport_cellular">移动网络</string>
+    <string name="transport_bluetooth">蓝牙</string>
+    <string name="transport_other">其他</string>
+    <string name="transport_vpn">VPN</string>
+
+    <string name="error_required">必填</string>
+    <string name="error_unsupported_json_path">不支持的 JSON 路径</string>
+    <string name="error_failed_to_fetch">获取失败</string>
+
+    <string name="notification_channel_address_changes">IP 地址变化</string>
+    <string name="notification_title_address_changed">IP 地址已变化</string>
+
+    <string name="headline_background_monitoring">后台监控</string>
+    <string name="headline_always_on">始终开启</string>
+    <string name="description_always_on">即使关闭应用也持续检查</string>
+    <string name="headline_periodic_checks">定期检查</string>
+
+    <plurals name="duration_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+</resources>

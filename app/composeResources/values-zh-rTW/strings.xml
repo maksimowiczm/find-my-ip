@@ -1,0 +1,95 @@
+<resources>
+    <string name="headline_notifications">通知</string>
+    <string name="headline_language">語言</string>
+    <string name="headline_settings">設定</string>
+    <string name="headline_provider">提供者</string>
+    <string name="headline_add_provider">新增提供者</string>
+    <string name="headline_current">目前</string>
+    <string name="headline_history">歷史紀錄</string>
+    <string name="headline_date">日期</string>
+    <string name="headline_transport">連線類型</string>
+    <string name="headline_supported_queries">支援的查詢</string>
+    <string name="headline_ip_address">IP 位址</string>
+    <string name="headline_sponsor">贊助</string>
+    <string name="headline_privacy_policy">隱私權政策</string>
+    <string name="headline_source_code">原始碼</string>
+    <string name="headline_name">名稱</string>
+    <string name="headline_parse_strategy">解析方式</string>
+    <string name="headline_url">網址</string>
+    <string name="headline_jq_expression">jq 運算式</string>
+    <string name="headline_crash_report">糟糕！發生錯誤</string>
+
+    <string name="action_confirm">確認</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">關閉</string>
+    <string name="action_clear">清除</string>
+    <string name="action_open_menu">開啟選單</string>
+    <string name="action_open_settings">開啟設定</string>
+    <string name="action_search">搜尋</string>
+    <string name="action_go_back">返回</string>
+    <string name="action_choose_date_range">選擇日期範圍</string>
+    <string name="action_choose_transport">選擇連線類型</string>
+    <string name="action_choose_provider">選擇提供者</string>
+    <string name="action_notify_on_ip_change">IP 變更時通知</string>
+    <string name="action_discard">捨棄</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_add_provider">新增提供者</string>
+    <string name="action_copy_and_report">複製並回報</string>
+
+    <string name="question_discard_changes">要捨棄變更嗎？</string>
+    <string name="question_delete_provider">要刪除提供者嗎？</string>
+
+    <string name="headline_permission_required">需要權限</string>
+
+    <string name="message_notifications_not_allowed">您尚未允許通知</string>
+    <string name="message_notifications_description">選擇哪些連線類型和提供者在 IP 位址變更時發出通知</string>
+    <string name="message_notification_permission_required">需要通知權限才能在 IP 位址變更時通知您。請在應用程式設定中允許。</string>
+    <string name="message_ip_address_copied">已複製 IP 位址</string>
+    <string name="message_delete_provider_description">提供者將被永久刪除，其所有紀錄仍會保留在資料庫中</string>
+    <string name="message_no_ip_addresses_found">找不到 IP 位址</string>
+    <string name="message_search_hint">搜尋</string>
+    <string name="message_privacy_description">本應用程式為開放原始碼，並尊重您的隱私。所有個人資料都只會保存在您的裝置上。</string>
+    <string name="action_agree_and_continue">同意並繼續</string>
+
+    <string name="description_support_growth">支持應用程式持續發展</string>
+    <string name="description_supported_queries_help">您可以使用完整位址、前綴、萬用字元、CIDR 子網路或範圍進行搜尋。</string>
+
+    <string name="option_all_time">所有時間</string>
+    <string name="option_today">今天</string>
+    <string name="option_yesterday">昨天</string>
+    <string name="option_custom_range">自訂範圍</string>
+    <string name="option_strategy_text">文字</string>
+    <string name="option_strategy_json">JSON</string>
+
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_ethernet">乙太網路</string>
+    <string name="transport_cellular">行動網路</string>
+    <string name="transport_bluetooth">藍牙</string>
+    <string name="transport_other">其他</string>
+    <string name="transport_vpn">VPN</string>
+
+    <string name="error_required">必填</string>
+    <string name="error_unsupported_json_path">不支援的 JSON 路徑</string>
+    <string name="error_failed_to_fetch">取得失敗</string>
+
+    <string name="notification_channel_address_changes">IP 位址變更</string>
+    <string name="notification_title_address_changed">IP 位址已變更</string>
+
+    <string name="headline_background_monitoring">背景監控</string>
+    <string name="headline_always_on">保持開啟</string>
+    <string name="description_always_on">即使關閉應用程式也會持續檢查</string>
+    <string name="headline_periodic_checks">定期檢查</string>
+
+    <plurals name="duration_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="other">%1$d 小時</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="other">%1$d 分鐘</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+</resources>
